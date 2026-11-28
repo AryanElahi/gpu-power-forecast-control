@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ریاضیات و فیزیک محاسبات کوانتومی پروژه — از پایه تا پیشرفته</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'ams',
+         macros: { ket: ['\\left|#1\\right\\rangle', 1], bra: ['\\left\\langle #1\\right|', 1],
+                   braket: ['\\left\\langle #1 \\middle| #2\\right\\rangle', 2],
+                   expval: ['\\left\\langle #1\\right\\rangle', 1], tr: '\\operatorname{Tr}',
+                   Var: '\\operatorname{Var}', R: '\\mathbb{R}', C: '\\mathbb{C}' } },
+  chtml: { scale: 1.0, displayAlign: 'center' },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => { document.body.setAttribute('data-math', 'done'); }) }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+@page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+body { font-family: 'B Nazanin', 'Vazirmatn', Tahoma, serif; font-size: 14.5pt; line-height: 1.85; color: #111; text-align: justify; }
+h1 { font-size: 24pt; text-align: center; margin: 0.2em 0; }
+h2 { font-size: 19pt; border-bottom: 2px solid #345; padding-bottom: 4px; margin-top: 1.4em; page-break-before: always; color: #123; }
+h2.nobreak { page-break-before: auto; }
+h3 { font-size: 16pt; margin-top: 1.1em; color: #234; }
+h4 { font-size: 14.5pt; margin-top: 0.9em; }
+html, body { margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden; }
+body { box-sizing: border-box; }
+mjx-container[display="true"] { direction: ltr; margin: 0.6em 0 !important; max-width: 100%; overflow-x: hidden; display: block; font-size: 92% !important; }
+p, li, div, table { max-width: 100%; box-sizing: border-box; }
+mjx-container { direction: ltr; }
+.ltr { direction: ltr; unicode-bidi: embed; font-family: 'Menlo', monospace; font-size: 11pt; }
+.box { border: 1px solid #889; background: #f5f7fa; padding: 8px 14px; margin: 10px 0; border-radius: 4px; page-break-inside: avoid; }
+.def { border-right: 4px solid #2b6cb0; }
+.thm { border-right: 4px solid #2f855a; }
+.res { border-right: 4px solid #c05621; }
+.warn { border-right: 4px solid #c53030; background: #fff6f6; }
+.label { font-weight: bold; }
+table { border-collapse: collapse; margin: 10px auto; font-size: 12pt; page-break-inside: avoid; direction: rtl; }
+th, td { border: 1px solid #889; padding: 3px 8px; text-align: center; }
+th { background: #e8edf3; }
+td.l { direction: ltr; font-family: 'Menlo', monospace; font-size: 10.5pt; }
+.cover { text-align: center; page-break-after: always; padding-top: 40mm; }
+.cover p { text-align: center; }
+.toc li { margin: 2px 0; }
+.small { font-size: 12pt; color: #333; }
+.fig { text-align: center; margin: 10px 0; page-break-inside: avoid; }
+code { direction: ltr; unicode-bidi: embed; font-family: 'Menlo', monospace; font-size: 10.5pt; background: #f0f0f0; padding: 0 3px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+<h1>ریاضیات و فیزیک محاسبات کوانتومی پروژه</h1>
+<p style="font-size:17pt">از اصول موضوعه‌ی مکانیک کوانتومی تا شبکه‌ی عصبی هیبریدی، مخزن کوانتومی، کرنل کوانتومی، نویز و اجرای روی سخت‌افزار واقعی</p>
+<p style="margin-top:18mm">پروژه‌ی کارشناسی: پیش‌بینی دقیقه‌ای توان GPU در مرکز داده‌ی MIT Supercloud<br>با مدل‌های کلاسیک، مدل‌های پایه و مدل‌های هیبریدی کوانتومی–کلاسیک</p>
+<p style="margin-top:18mm">آرین<br>آذر ۱۴۰۵ (نوامبر ۲۰۲۶)</p>
+<p class="small" style="margin-top:25mm">همه‌ی اعداد این سند از فایل‌های نتایج منجمدشده‌ی پروژه (<span class="ltr">reports/week5</span>، <span class="ltr">reports/week6</span>) و کد پروژه (<span class="ltr">src/models/quantum.py</span>، <span class="ltr">qrc.py</span>، <span class="ltr">qkernel.py</span>) گرفته شده‌اند. اتحادهای ریاضی کلیدی (ماتریس گیت‌ها، قاعده‌ی جابه‌جایی پارامتر، کانال واقطبش، کرنل حاصل‌ضربی، شمار پارامترها، شیب فلات بی‌حاصل) جداگانه به‌صورت عددی آزموده شده‌اند.</p>
+</div>
+
+<h2 class="nobreak">فهرست</h2>
+<ol class="toc">
+<li>پیشگفتار و نقشه‌ی راه</li>
+<li>ابزار ریاضی: فضای هیلبرت، نماد دیراک، عملگرها، ضرب تانسوری</li>
+<li>اصول موضوعه‌ی مکانیک کوانتومی</li>
+<li>کیوبیت، ماتریس‌های پائولی و کره‌ی بلوخ</li>
+<li>گیت‌های کوانتومی و دوران‌ها</li>
+<li>سامانه‌های چندکیوبیتی و درهم‌تنیدگی</li>
+<li>اندازه‌گیری، مقدار انتظاری و خطای آماری شات</li>
+<li>ماتریس چگالی، کانال‌های کوانتومی و مدل‌سازی نویز</li>
+<li>مدارهای کوانتومی پارامتری و نمایش فوریه‌ای</li>
+<li>شبکه‌ی هیبریدی پروژه: معماری کامل، محاسبه‌ی دستی و تحلیل</li>
+<li>محاسبه‌ی گرادیان: قاعده‌ی جابه‌جایی پارامتر، پس‌انتشار، روش الحاقی و SPSA</li>
+<li>فلات بی‌حاصل (Barren Plateau)</li>
+<li>محاسبات مخزن کوانتومی (QRC)</li>
+<li>کرنل کوانتومی و رگرسیون ستیغی کرنلی</li>
+<li>نویز در مدل‌های پروژه: محاسبه و نتایج</li>
+<li>شبیه‌سازی‌پذیری کلاسیک و چرا ادعای برتری کوانتومی نمی‌کنیم</li>
+<li>اجرای مدل آموزش‌دیده روی رایانه‌ی کوانتومی واقعی ۱۰۸ کیوبیتی</li>
+<li>جمع‌بندی و پرسش‌های محتمل</li>
+<li>پیوست‌ها: نمادها و مراجع</li>
+</ol>
+
+<!-- ====================================================================== -->
+<h2>۱. پیشگفتار و نقشه‌ی راه</h2>
+
+<p>این پروژه توان مصرفی GPUهای یک مرکز داده (خوشه‌ی MIT Supercloud، ۴۴۸ پردازنده‌ی گرافیکی V100، سال ۲۰۲۱، حدود ۲۵ تا ۴۵ کیلووات) را برای افق‌های ۱، ۵ و ۱۵ دقیقه پیش‌بینی می‌کند. در کنار مدل‌های کلاسیک (LightGBM، LSTM، GRU، PatchTST و …) سه خانواده‌ی مدل کوانتومی ساخته و با کنترل‌های کلاسیکِ هم‌اندازه مقایسه شده‌اند:</p>
+<ol>
+<li><b>شبکه‌ی هیبریدی کوانتومی–کلاسیک (Hybrid QNN):</b> یک لایه‌ی رمزگذار کلاسیک، یک مدار کوانتومی متغیر ۴ کیوبیتی با دو لایه، و یک لایه‌ی رمزگشای کلاسیک؛ مجموعاً ۲۸۷ پارامتر.</li>
+<li><b>محاسبات مخزن کوانتومی (Quantum Reservoir Computing):</b> مدار تصادفی ثابت ۸ کیوبیتی که فقط لایه‌ی خوانش خطی آن آموزش می‌بیند.</li>
+<li><b>کرنل کوانتومی (Quantum Kernel):</b> کرنل وفاداری \(k(z,z')=|\braket{\psi(z)}{\psi(z')}|^2\) با نگاشت ویژگی از نوع IQP در رگرسیون ستیغی کرنلی.</li>
+</ol>
+
+<p>هدف این سند آن است که هر محاسبه‌ی کوانتومی پروژه را از ریشه بسازد: از تعریف فضای حالت تا ماتریس دقیق هر گیت، از قاعده‌ی بورن تا خطای آماری اندازه‌گیری، از معادله‌ی کانال واقطبش تا انقباض بردار بلوخ، و از قاعده‌ی جابه‌جایی پارامتر تا هزینه‌ی آموزش روی سخت‌افزار. هر جا عددی از پروژه آمده، مرجع آن فایل نتایج است.</p>
+
+<div class="box warn"><span class="label">موضع علمی پروژه.</span> همه‌ی مدارهای پروژه ۲ تا ۸ کیوبیت دارند و به‌طور دقیق روی رایانه‌ی کلاسیک شبیه‌سازی می‌شوند (بردار حالت با حداکثر \(2^8=256\) دامنه). بنابراین هیچ ادعای «برتری محاسباتی کوانتومی» مطرح نیست. پرسش پژوهشی این است: آیا یک لایه‌ی کوانتومی کوچک، در مقایسه با یک کنترل کلاسیک با همان تعداد پارامتر، دقت پیش‌بینی بهتری می‌دهد؟ پاسخ تجربی پروژه: <b>نه به‌طور معنادار</b>؛ تفاوت‌ها در حد تغییرات بین seedها است (فصل‌های ۱۰ و ۱۶).</div>
+
+<h3>مسیر سند</h3>
+<p>فصل‌های ۲ تا ۸ ابزار پایه است: جبر خطی مختلط، اصول موضوعه، کیوبیت، گیت‌ها، درهم‌تنیدگی، اندازه‌گیری و نویز. فصل ۹ پل میان فیزیک و یادگیری ماشین است: یک مدار پارامتری در واقع یک سری فوریه‌ی محدود از داده است. فصل‌های ۱۰ تا ۱۴ سه مدل پروژه را با جزئیات کامل محاسبه می‌کنند. فصل‌های ۱۵ تا ۱۷ به نویز، شبیه‌سازی‌پذیری و اجرای واقعی روی رایانه‌ی کوانتومی ۱۰۸ کیوبیتی می‌پردازند.</p>
+
+<h3>معیار ارزیابی</h3>
+<p>همه‌ی مدل‌ها با «مهارت نسبت به مدل ماندگاری» (persistence) سنجیده می‌شوند. اگر \(\hat P_h(t)\) پیش‌بینی توان در زمان \(t+h\) باشد:</p>
+\[
+\mathrm{MAE}=\frac{1}{N}\sum_{t}\left|\hat P_h(t)-P(t+h)\right|,
+\]
+\[
+\mathrm{skill}=1-\frac{\mathrm{MAE}_{\text{model}}}{\mathrm{MAE}_{\text{persistence}}},\qquad
+\hat P^{\text{pers}}_h(t)=P(t).
+\]
+<p>مدل ماندگاری بسیار قوی است (\(R^2=0.9957\))؛ به همین دلیل \(R^2\) معیار مناسبی نیست و مهارت چند درصدی در این مسئله معنادار است.</p>
+
+<!-- ====================================================================== -->
+<h2>۲. ابزار ریاضی</h2>
+
+<h3>۲.۱ فضای هیلبرت و نماد دیراک</h3>
+<div class="box def"><span class="label">تعریف ۲.۱ (فضای هیلبرت متناهی‌البعد).</span> فضای برداری \(\mathcal H\cong\C^d\) روی میدان اعداد مختلط با ضرب داخلی \(\braket{\cdot}{\cdot}:\mathcal H\times\mathcal H\to\C\) که در مؤلفه‌ی دوم خطی و در مؤلفه‌ی اول پادخطی است، \(\braket{u}{v}=\overline{\braket{v}{u}}\)، و \(\braket{v}{v}\ge 0\) با تساوی فقط برای \(v=0\). در بعد متناهی، کامل‌بودن خودبه‌خود برقرار است.</div>
+
+<p>بردار ستونی را با «کت» \(\ket{\psi}\) و مزدوج-ترانهاده‌ی آن را با «برا» \(\bra{\psi}=\ket{\psi}^\dagger\) نشان می‌دهیم. اگر \(\ket{\psi}=(\psi_1,\dots,\psi_d)^T\) آنگاه</p>
+\[
+\braket{\phi}{\psi}=\sum_{k=1}^{d}\overline{\phi_k}\,\psi_k,\qquad \|\psi\|=\sqrt{\braket{\psi}{\psi}}.
+\]
+<p>یک پایه‌ی راست‌هنجار \(\{\ket{e_k}\}\) در رابطه‌ی \(\braket{e_j}{e_k}=\delta_{jk}\) صدق می‌کند و رابطه‌ی کامل‌بودن (تجزیه‌ی همانی) چنین است:</p>
+\[
+\sum_{k}\ket{e_k}\bra{e_k}=I .
+\]
+<p>حاصل \(\ket{\psi}\bra{\phi}\) یک عملگر (ماتریس \(d\times d\)) است: ضرب خارجی. عملگر \(\Pi_k=\ket{e_k}\bra{e_k}\) تصویرگر روی \(\ket{e_k}\) است و \(\Pi_k^2=\Pi_k\).</p>
+
+<h3>۲.۲ عملگرهای خطی مهم</h3>
+<div class="box def">
+<p><span class="label">هرمیتی:</span> \(A=A^\dagger\). مقادیر ویژه حقیقی‌اند و بردارهای ویژه‌ی مقادیر ویژه‌ی متمایز متعامدند. کمیت‌های قابل مشاهده (مشاهده‌پذیرها) هرمیتی‌اند.</p>
+<p><span class="label">یکانی:</span> \(U^\dagger U=UU^\dagger=I\). ضرب داخلی و نُرم را حفظ می‌کند: \(\braket{U\phi}{U\psi}=\braket{\phi}{\psi}\). همه‌ی گیت‌های کوانتومی یکانی‌اند.</p>
+<p><span class="label">مثبت نیمه‌معین:</span> \(\bra{v}A\ket{v}\ge 0\) برای هر \(\ket v\). ماتریس چگالی چنین است.</p>
+</div>
+
+<div class="box thm"><span class="label">قضیه‌ی ۲.۲ (طیفی).</span> هر عملگر نرمال (\(AA^\dagger=A^\dagger A\))، از جمله هرمیتی و یکانی، به‌صورت \(A=\sum_k \lambda_k \ket{a_k}\bra{a_k}\) با پایه‌ی راست‌هنجار ویژه نوشته می‌شود. برای هر تابع \(f\) تعریف می‌کنیم \(f(A)=\sum_k f(\lambda_k)\ket{a_k}\bra{a_k}\).</div>
+
+<h3>۲.۳ نمایی ماتریس و مولد هرمیتی</h3>
+<p>برای \(G\) هرمیتی، \(U(\theta)=e^{-i\theta G/2}\) یکانی است، زیرا \(U^\dagger=e^{+i\theta G/2}=U^{-1}\). یک نتیجه‌ی بسیار پرکاربرد: اگر \(G^2=I\) (مثلاً ماتریس‌های پائولی)، با بسط تیلور و جداکردن توان‌های زوج و فرد:</p>
+\[
+\begin{aligned}
+e^{-i\theta G/2}&=\sum_{n=0}^{\infty}\frac{(-i\theta/2)^n G^n}{n!}
+=\Big(\sum_{m}\frac{(-1)^m(\theta/2)^{2m}}{(2m)!}\Big)I-i\Big(\sum_{m}\frac{(-1)^m(\theta/2)^{2m+1}}{(2m+1)!}\Big)G\\
+&=\cos\tfrac{\theta}{2}\,I-i\sin\tfrac{\theta}{2}\,G.
+\end{aligned} \label{eq:euler}
+\]
+<p>این رابطه پایه‌ی همه‌ی گیت‌های دورانی پروژه و قاعده‌ی جابه‌جایی پارامتر (فصل ۱۱) است.</p>
+
+<h3>۲.۴ ردّ ماتریس</h3>
+<p>\(\tr A=\sum_k \bra{e_k}A\ket{e_k}\)، مستقل از پایه، خطی و چرخه‌ای: \(\tr(ABC)=\tr(CAB)\). در نتیجه \(\bra{\psi}A\ket{\psi}=\tr\big(A\ket{\psi}\bra{\psi}\big)\)؛ این اتحاد پل میان نمایش بردار حالت و ماتریس چگالی است.</p>
+
+<h3>۲.۵ ضرب تانسوری</h3>
+<div class="box def"><span class="label">تعریف ۲.۳.</span> برای \(\mathcal H_A\cong\C^{m}\) و \(\mathcal H_B\cong\C^{n}\)، فضای مرکب \(\mathcal H_A\otimes\mathcal H_B\cong\C^{mn}\) است. در پایه‌ی محاسباتی، ضرب تانسوری همان ضرب کرونکر است:
+\[
+A\otimes B=\begin{pmatrix}a_{11}B&\cdots&a_{1m}B\\ \vdots&\ddots&\vdots\\ a_{m1}B&\cdots&a_{mm}B\end{pmatrix},\qquad (A\otimes B)(C\otimes D)=AC\otimes BD .
+\]</div>
+<p>پیامد کلیدی: بعد فضای \(n\) کیوبیت \(2^n\) است. برای ۴ کیوبیت مدل هیبریدی ۱۶ دامنه‌ی مختلط و برای ۸ کیوبیت مدل مخزن ۲۵۶ دامنه داریم. این رشد نمایی هم منشأ امید به توان محاسباتی کوانتومی است و هم دلیل اینکه برای \(n\) کوچک، شبیه‌سازی کلاسیک ساده است.</p>
+
+<h3>۲.۶ ردّ جزئی</h3>
+<p>برای عملگر \(M\) روی \(\mathcal H_A\otimes\mathcal H_B\)، ردّ جزئی روی \(B\) عملگری روی \(A\) است:</p>
+\[
+\tr_B(\ket{a}\bra{a'}\otimes\ket{b}\bra{b'})=\ket{a}\bra{a'}\,\braket{b'}{b}.
+\]
+<p>ردّ جزئی حالت زیرسیستم را از حالت کل می‌دهد و در تعریف درهم‌تنیدگی (فصل ۶) و کانال‌های نویز (فصل ۸) به کار می‌رود.</p>
+
+<!-- ====================================================================== -->
+<h2>۳. اصول موضوعه‌ی مکانیک کوانتومی</h2>
+
+<div class="box thm">
+<p><span class="label">اصل ۱ (حالت).</span> حالت یک سامانه‌ی بسته با بردار یکه \(\ket\psi\in\mathcal H\) توصیف می‌شود؛ \(\ket\psi\) و \(e^{i\gamma}\ket\psi\) یک حالت فیزیکی‌اند (فاز سراسری مشاهده‌پذیر نیست).</p>
+<p><span class="label">اصل ۲ (تحول).</span> تحول زمانی با معادله‌ی شرودینگر \(i\hbar\,\partial_t\ket{\psi(t)}=H(t)\ket{\psi(t)}\) داده می‌شود. برای هامیلتونی مستقل از زمان، \(\ket{\psi(t)}=e^{-iHt/\hbar}\ket{\psi(0)}\)؛ در حالت کلی، تحول با یک عملگر یکانی \(U\) است. یک «گیت» همین \(U\) است که با اعمال پالس کنترلی (مایکروویو در کیوبیت‌های ابررسانا) برای مدت معین تحقق می‌یابد.</p>
+<p><span class="label">اصل ۳ (اندازه‌گیری، قاعده‌ی بورن).</span> برای مشاهده‌پذیر \(O=\sum_k o_k \Pi_k\) (تجزیه‌ی طیفی با تصویرگرهای \(\Pi_k\))، احتمال مشاهده‌ی \(o_k\) برابر است با \(p_k=\bra{\psi}\Pi_k\ket{\psi}\) و حالت پس از اندازه‌گیری \(\Pi_k\ket\psi/\sqrt{p_k}\) است.</p>
+<p><span class="label">اصل ۴ (سامانه‌ی مرکب).</span> فضای حالت سامانه‌ی مرکب ضرب تانسوری فضاهای اجزا است.</p>
+</div>
+
+<h3>۳.۱ مقدار انتظاری و واریانس</h3>
+<p>از اصل ۳ مستقیماً:</p>
+\[
+\expval{O}=\sum_k o_k p_k=\sum_k o_k\bra\psi\Pi_k\ket\psi=\bra\psi O\ket\psi,\qquad
+\Var(O)=\expval{O^2}-\expval{O}^2 .
+\]
+<p>خروجی همه‌ی مدل‌های کوانتومی پروژه مقدار انتظاری است، مثلاً \(\expval{Z_i}\) برای هر کیوبیت. چون \(Z^2=I\)، واریانس یک بار اندازه‌گیری برابر \(1-\expval{Z}^2\) است؛ این رابطه در فصل ۷ خطای آماری شات را تعیین می‌کند.</p>
+
+<h3>۳.۲ تصویر هایزنبرگ</h3>
+<p>به‌جای تحول حالت، می‌توان مشاهده‌پذیر را متحول کرد: \(\expval{O}=\bra{\psi_0}U^\dagger O U\ket{\psi_0}\)، یعنی \(O\mapsto U^\dagger O U\). این دید برای تحلیل نویز (فصل ۱۵) و فلات بی‌حاصل (فصل ۱۲) بسیار مفید است: نویز واقطبش ضرایب «رشته‌های پائولی» را در مشاهده‌پذیرِ متحول کوچک می‌کند.</p>
+
+<!-- ====================================================================== -->
+<h2>۴. کیوبیت، ماتریس‌های پائولی و کره‌ی بلوخ</h2>
+
+<h3>۴.۱ کیوبیت</h3>
+<p>کیوبیت یک سامانه‌ی دوترازی با \(\mathcal H\cong\C^2\) و پایه‌ی محاسباتی \(\ket0=(1,0)^T,\ \ket1=(0,1)^T\) است. تحقق فیزیکی: اسپین ۱/۲ در میدان مغناطیسی، دو تراز پایین یک ترانسمون ابررسانا (پردازنده‌های IBM Heron و Rigetti)، یا دو تراز یک یون به دام افتاده. حالت عمومی:</p>
+\[
+\ket\psi=\alpha\ket0+\beta\ket1,\qquad |\alpha|^2+|\beta|^2=1 .
+\]
+<p>با حذف فاز سراسری، دو پارامتر حقیقی باقی می‌ماند:</p>
+\[
+\ket\psi=\cos\tfrac{\theta}{2}\ket0+e^{i\varphi}\sin\tfrac{\theta}{2}\ket1,\qquad \theta\in[0,\pi],\ \varphi\in[0,2\pi).
+\]
+
+<h3>۴.۲ ماتریس‌های پائولی</h3>
+\[
+X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+Y=\begin{pmatrix}0&-i\\ i&0\end{pmatrix},\quad
+Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\quad I=\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+\]
+<p>این ماتریس‌ها هرمیتی، یکانی، بی‌رد و با مقادیر ویژه‌ی \(\pm1\) هستند. جبر آن‌ها:</p>
+\[
+\sigma_j\sigma_k=\delta_{jk}I+i\,\epsilon_{jkl}\,\sigma_l,\qquad
+[\sigma_j,\sigma_k]=2i\,\epsilon_{jkl}\sigma_l,\qquad
+\{\sigma_j,\sigma_k\}=2\delta_{jk}I .
+\]
+<p>\(\{I,X,Y,Z\}\) پایه‌ای متعامد (با ضرب داخلی هیلبرت–اشمیت \(\tr(A^\dagger B)\)) برای فضای ماتریس‌های \(2\times2\) است. در \(n\) کیوبیت، \(4^n\) «رشته‌ی پائولی» \(P=\sigma_{a_1}\otimes\cdots\otimes\sigma_{a_n}\) پایه‌ی فضای عملگرها است.</p>
+
+<h3>۴.۳ کره‌ی بلوخ</h3>
+<p>هر ماتریس چگالی یک کیوبیت را می‌توان چنین نوشت:</p>
+\[
+\rho=\tfrac12\left(I+\vec r\cdot\vec\sigma\right)=\tfrac12\begin{pmatrix}1+r_z& r_x-i r_y\\ r_x+i r_y&1-r_z\end{pmatrix},\qquad
+\vec r=(\expval X,\expval Y,\expval Z),\quad \|\vec r\|\le1 .
+\]
+<p>برای حالت خالص \(\|\vec r\|=1\) و \(\vec r=(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)\)؛ برای حالت آمیخته \(\|\vec r\|<1\). مرکز کره (\(\vec r=0\)) حالت کاملاً آمیخته‌ی \(I/2\) است. این تصویر هندسی در فصل ۸ نشان می‌دهد که نویز واقطبش بردار بلوخ را به‌سوی مرکز منقبض می‌کند.</p>
+<p>اثبات \(r_k=\expval{\sigma_k}\): با \(\tr(\sigma_j\sigma_k)=2\delta_{jk}\) داریم \(\tr(\rho\,\sigma_k)=\tfrac12\sum_j r_j\tr(\sigma_j\sigma_k)=r_k\).</p>
+
+<!-- ====================================================================== -->
+<h2>۵. گیت‌های کوانتومی و دوران‌ها</h2>
+
+<h3>۵.۱ گیت‌های دورانی تک‌کیوبیتی</h3>
+<p>با رابطه‌ی \eqref{eq:euler} و \(G\in\{X,Y,Z\}\):</p>
+\[
+R_X(\theta)=e^{-i\theta X/2}=\begin{pmatrix}\cos\frac\theta2&-i\sin\frac\theta2\\ -i\sin\frac\theta2&\cos\frac\theta2\end{pmatrix},
+\]
+\[
+R_Y(\theta)=\begin{pmatrix}\cos\frac\theta2&-\sin\frac\theta2\\ \sin\frac\theta2&\cos\frac\theta2\end{pmatrix},\quad
+R_Z(\theta)=\begin{pmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{pmatrix}.
+\]
+<div class="box thm"><span class="label">قضیه‌ی ۵.۱ (همریختی SU(2)→SO(3)).</span> \(R_{\hat n}(\theta)=e^{-i\theta\,\hat n\cdot\vec\sigma/2}\) بردار بلوخ را حول محور \(\hat n\) به اندازه‌ی \(\theta\) می‌چرخاند: \(R\,(\vec r\cdot\vec\sigma)\,R^\dagger=(\mathcal R_{\hat n}(\theta)\vec r)\cdot\vec\sigma\). (نیم‌زاویه‌ی \(\theta/2\) در ماتریس، دوران کامل \(\theta\) روی کره می‌دهد؛ نگاشت دو-به-یک است: \(R\) و \(-R\) یک دوران‌اند.)</div>
+<p>به‌طور صریح، دوران حول \(y\): \(x'=x\cos\theta+z\sin\theta,\ z'=-x\sin\theta+z\cos\theta\)؛ حول \(z\): \(x'=x\cos\theta-y\sin\theta,\ y'=x\sin\theta+y\cos\theta\)؛ حول \(x\): \(y'=y\cos\theta-z\sin\theta,\ z'=y\sin\theta+z\cos\theta\).</p>
+
+<h3>۵.۲ گیت عمومی Rot و تجزیه‌ی اویلر</h3>
+<p>گیت <code>Rot</code> در کتابخانه‌ی PennyLane که در لایه‌ی کوانتومی پروژه استفاده شده، سه پارامتر دارد:</p>
+\[
+\begin{aligned}
+\mathrm{Rot}(\phi,\theta,\omega)&=R_Z(\omega)\,R_Y(\theta)\,R_Z(\phi)\\&=
+\begin{pmatrix}
+e^{-i(\phi+\omega)/2}\cos\frac\theta2 & -e^{i(\phi-\omega)/2}\sin\frac\theta2\\
+e^{-i(\phi-\omega)/2}\sin\frac\theta2 & e^{i(\phi+\omega)/2}\cos\frac\theta2
+\end{pmatrix}.
+\end{aligned} \label{eq:rot}
+\]
+<div class="box thm"><span class="label">قضیه‌ی ۵.۲ (اویلر ZYZ).</span> هر \(U\in U(2)\) به‌صورت \(U=e^{i\gamma}R_Z(\omega)R_Y(\theta)R_Z(\phi)\) نوشته می‌شود. پس <code>Rot</code> با سه پارامتر، هر دوران تک‌کیوبیتی را (تا فاز سراسری) پوشش می‌دهد.</div>
+<p>آزمون عددی: برای \((\phi,\theta,\omega)=(0.3,1.1,-0.4)\) ماتریس محاسبه‌شده با PennyLane با ضرب \(R_Z(\omega)R_Y(\theta)R_Z(\phi)\) یکی است:</p>
+\[
+\mathrm{Rot}(0.3,1.1,-0.4)\approx\begin{pmatrix}0.8515+0.0426i&-0.4910-0.1792i\\0.4910-0.1792i&0.8515-0.0426i\end{pmatrix}.
+\]
+
+<h3>۵.۳ گیت‌های ثابت</h3>
+\[
+H=\tfrac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
+\mathrm{CNOT}=\ket0\bra0\otimes I+\ket1\bra1\otimes X,\qquad
+\mathrm{CZ}=\mathrm{diag}(1,1,1,-1),
+\]
+\[
+\mathrm{IsingZZ}(\theta)=e^{-i\theta\,Z\otimes Z/2}=\mathrm{diag}\!\left(e^{-i\theta/2},e^{i\theta/2},e^{i\theta/2},e^{-i\theta/2}\right).
+\]
+<p>روابط مفید: \(HZH=X\)، \(HXH=Z\)، و \(\mathrm{CNOT}=(I\otimes H)\,\mathrm{CZ}\,(I\otimes H)\). رابطه‌ی آخر برای اجرای روی سخت‌افزارهایی که گیت دوکیوبیتی بومی آن‌ها CZ است (مانند IBM Heron) اهمیت دارد.</p>
+
+<h3>۵.۴ تبدیل پائولی‌ها زیر CNOT (تصویر هایزنبرگ)</h3>
+<p>با کنترل \(c\) و هدف \(t\):</p>
+\[
+X_c\mapsto X_cX_t,\quad X_t\mapsto X_t,\quad Z_c\mapsto Z_c,\quad Z_t\mapsto Z_cZ_t .
+\]
+<p>یعنی CNOT گروه پائولی را به خودش می‌نگارد (یک گیت کلیفورد است). نتیجه: اندازه‌گیری \(Z\) روی کیوبیت هدف پس از یک CNOT، معادل اندازه‌گیری توازن \(Z_cZ_t\) پیش از آن است. در لایه‌ی کوانتومی پروژه، حلقه‌ی CNOT در انتهای مدار باعث می‌شود هر \(\expval{Z_i}\) خروجی در واقع همبستگی چندکیوبیتی پیش از حلقه باشد.</p>
+
+<h3>۵.۵ همگانی بودن</h3>
+<p>مجموعه‌ی {همه‌ی دوران‌های تک‌کیوبیتی + CNOT} همگانی است: هر یکانی روی \(n\) کیوبیت را می‌توان دقیقاً با آن ساخت (هرچند در حالت کلی با تعداد گیت نمایی در \(n\)).</p>
+
+<h3>۵.۶ یک اتحاد برای سخت‌افزار</h3>
+<p>بسیاری از سخت‌افزارها گیت \(R_Y\) بومی ندارند. با دوران پیکره‌ای:</p>
+\[
+R_Y(\theta)=R_Z\!\left(\tfrac{\pi}{2}\right)R_X(\theta)\,R_Z\!\left(-\tfrac{\pi}{2}\right),
+\]
+<p>زیرا \(R_Z(\alpha)XR_Z(-\alpha)=\cos\alpha\,X+\sin\alpha\,Y\) و با \(\alpha=\pi/2\) مولد \(X\) به \(Y\) تبدیل می‌شود. (این اتحاد عددی نیز آزموده شد؛ ترتیب علامت‌ها مهم است.) گیت‌های \(R_Z\) در ترانسمون‌ها معمولاً «مجازی»‌اند: با تغییر فاز پالس‌های بعدی و بدون خطا اجرا می‌شوند.</p>

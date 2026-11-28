@@ -1,0 +1,26 @@
+{
+ "created_utc": "2026-11-26 17:44:32",
+ "checks": {
+  "contrib_rows": 7552788,
+  "jobs_with_contrib": 55292,
+  "jobs_vs_atlas_max_abs_kW_h1": 5.10702591327572e-15,
+  "origins_with_rows_h1": 11510,
+  "jobs_vs_atlas_max_abs_kW_h5": 8.881784197001252e-15,
+  "origins_with_rows_h5": 12050,
+  "jobs_vs_atlas_max_abs_kW_h15": 5.35682609381638e-15,
+  "origins_with_rows_h15": 12342
+ },
+ "gate": {
+  "G1_top5_wmean": 0.32670420378782744,
+  "G2_prior_job_power_share": 0.8646158998349719,
+  "G3_auc_gain": -0.029152045424222894,
+  "G3_gain_q05": -0.05034893325735428,
+  "G1": false,
+  "G2": true,
+  "G3": false,
+  "decision": "ramps spread over many jobs: report the limit of minute-level ramp prediction; test on PM100"
+ },
+ "carrier_frac": 0.25,
+ "test_start": "2021-08-30 08:24",
+ "batches": 28
+}

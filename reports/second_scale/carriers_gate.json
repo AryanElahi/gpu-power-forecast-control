@@ -1,0 +1,10 @@
+{
+ "share_top_job_10s": 0.2835048788491355,
+ "carrier_jobs_10s": 53,
+ "rest_top5_wmean_10s": 0.9861879854689888,
+ "rest_episodes_10s": 208,
+ "share_at_start_end_10s": 0.10574026963326033,
+ "C1": true,
+ "C2": true,
+ "conclusion": "Second-scale ramps come from many different jobs, each ramp from one job: a property of the data centre."
+}

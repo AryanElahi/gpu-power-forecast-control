@@ -1,0 +1,54 @@
+{
+ "created_utc": "2026-11-27 20:49:40",
+ "checks": {
+  "val_dP_max_abs_diff_h1": 0.0,
+  "val_ramp_mismatch_h1": 0,
+  "val_dP_max_abs_diff_h5": 0.0,
+  "val_ramp_mismatch_h5": 0,
+  "val_dP_max_abs_diff_h15": 0.0,
+  "val_ramp_mismatch_h15": 0
+ },
+ "reproduction": {
+  "auc_site+ends_diff_h1": 0.0,
+  "gain_diff_h1": 0.0,
+  "r2_diff_h1": 0.0,
+  "auc_site+ends_diff_h5": 3.584414898594179e-05,
+  "gain_diff_h5": 1.0068032904264612e-05,
+  "r2_diff_h5": 2.2585433897770457e-05,
+  "auc_site+ends_diff_h15": 4.376935218020073e-05,
+  "gain_diff_h15": 3.523359790602587e-05,
+  "r2_diff_h15": 0.00015021181280294726
+ },
+ "gate_test_h15": {
+  "P1_auc_gain_down": 0.37754249552678665,
+  "P1_gain_q05": 0.23485707249191098,
+  "P2_r2_E_by_D": 0.6656787703478569,
+  "P1": true,
+  "P2": true,
+  "conclusion": "Predicted job ends make PM100 down-ramps more detectable on the unseen test month; the validation result holds."
+ },
+ "params": {
+  "n_estimators": 400,
+  "learning_rate": 0.05,
+  "num_leaves": 63,
+  "min_child_samples": 200,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.8,
+  "reg_lambda": 1.0,
+  "verbose": -1,
+  "n_jobs": -1
+ },
+ "step_train": 5,
+ "rows_without_log": {
+  "train": 0,
+  "val": 0,
+  "test": 0
+ },
+ "n_rows": {
+  "train": 2053246,
+  "val": 3235239,
+  "test": 4344661
+ },
+ "test_start": "2020-09-19 04:24:00"
+}

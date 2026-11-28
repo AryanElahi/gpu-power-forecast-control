@@ -1,0 +1,62 @@
+{
+ "created_utc": "2026-11-26 18:28:09",
+ "checks": {
+  "rows_without_job": 0,
+  "site_vs_pass1_max_abs_W": 0.0,
+  "identity_max_abs_W_h1": 1.862645149230957e-09,
+  "dP_streams_vs_series_max_abs_kW_h1": 1.1191048088221578e-13,
+  "identity_max_abs_W_h5": 1.7462298274040222e-09,
+  "dP_streams_vs_series_max_abs_kW_h5": 1.1368683772161603e-13,
+  "identity_max_abs_W_h15": 1.7462298274040222e-09,
+  "dP_streams_vs_series_max_abs_kW_h15": 1.1368683772161603e-13,
+  "jobs_vs_atlas_max_abs_kW_h1": 6.110667527536862e-13,
+  "jobs_vs_atlas_max_abs_kW_h5": 4.649614027130156e-13,
+  "jobs_vs_atlas_max_abs_kW_h15": 5.453415496958769e-13
+ },
+ "gate": {
+  "G1_top5_wmean": 0.1493204807565256,
+  "G2_prior_job_power_share": 0.702938737741199,
+  "G3_auc_gain": -0.012168738170703297,
+  "G3_gain_q05": -0.032410969626513186,
+  "G1": false,
+  "G2": true,
+  "G3": false,
+  "decision": "ramps spread over many jobs: same limit as MIT"
+ },
+ "meta": {
+  "g0": 1588723620,
+  "n_minutes": 230703,
+  "val_start_epoch": 1598413140,
+  "test_start_epoch": 1600489440,
+  "gappy_max": 0.02,
+  "thresholds": {
+   "1": {
+    "rel_p95": 0.16594734254620325,
+    "rel_p99": 0.3883174314467772,
+    "n_train": 135852,
+    "n_val": 28266,
+    "n_test": 28616
+   },
+   "5": {
+    "rel_p95": 0.26440982383467465,
+    "rel_p99": 0.6624374754373132,
+    "n_train": 135788,
+    "n_val": 28258,
+    "n_test": 28600
+   },
+   "15": {
+    "rel_p95": 0.4099920836493636,
+    "rel_p99": 0.9797141160347308,
+    "n_train": 135632,
+    "n_val": 28238,
+    "n_test": 28567
+   }
+  },
+  "valid_minutes": 200809,
+  "val_start": "2020-08-26 03:39:00",
+  "test_start": "2020-09-19 04:24:00"
+ },
+ "jobs_used": 216394,
+ "jobs_excluded_gappy": 14844,
+ "carrier_frac": 0.25
+}

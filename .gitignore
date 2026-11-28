@@ -36,3 +36,13 @@ docs/papers/*.pdf
 
 # --- Deprecated code kept locally only
 src/eval/
+
+# --- Private project archive (decisions, session logs)
+project-archive/
+
+# --- Colab bundle (contains MIT Supercloud data copies)
+colab/
+
+# --- Generated knowledge graph (graphify) and local tool files
+graphify-out/
+mapna skills.skill

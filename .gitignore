@@ -46,3 +46,12 @@ colab/
 # --- Generated knowledge graph (graphify) and local tool files
 graphify-out/
 mapna skills.skill
+
+# --- MIT Supercloud per-job tables (job / user ids from the Slurm log; CC BY-NC-ND): kept local
+reports/job_ramps/top_jobs_h*.csv
+reports/job_ramps/job_ramps_report.md
+reports/second_scale/clock_skew.csv
+reports/second_scale/carriers_report.md
+reports/second_scale/carrier_jobs_10s.csv
+reports/second_full/carrier_jobs_10s.csv
+reports/second_full/second_full_report.md

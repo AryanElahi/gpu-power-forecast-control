@@ -1,0 +1,89 @@
+{
+ "created_utc": "2026-11-30 23:15:23",
+ "checks": {
+  "E_vs_atlas_end_max_abs_kW_h1": 8.526512829121202e-14,
+  "E_vs_atlas_end_max_abs_kW_h5": 2.2737367544323206e-13,
+  "E_vs_atlas_end_max_abs_kW_h15": 2.8421709430404007e-13
+ },
+ "gate": {
+  "F0_gain": 0.05465197014525136,
+  "F0_nb31_gain": 0.0547,
+  "F0_r2": 0.35046801534502947,
+  "F0_nb31_r2": 0.35,
+  "L1_gain_summit_like": 0.07213670443861231,
+  "L1_q05": 0.03169217878300524,
+  "r2_summit_like": 0.38393452256989724,
+  "gain_job+user": 0.056240589900404925,
+  "q05_job+user": 0.0315329970488651,
+  "r2_job+user": 0.35046801534502947,
+  "gain_job": 0.0698034955883674,
+  "q05_job": 0.0406231768283729,
+  "r2_job": 0.3953937096856125,
+  "gain_no_limit": 0.05725062820035087,
+  "q05_no_limit": 0.017485604583955566,
+  "r2_no_limit": 0.27783885073809333,
+  "gain_summit_like": 0.07213670443861231,
+  "q05_summit_like": 0.03169217878300524,
+  "F0": true,
+  "L1": true,
+  "L1_text": "Without time limits and users PM100 still gains: the job-end result comes from the site (whole-node jobs, ramps mostly starts / ends), not from scheduler information. Summit's failure is a site difference.",
+  "conclusion": "Without time limits and users PM100 still gains: the job-end result comes from the site (whole-node jobs, ramps mostly starts / ends), not from scheduler information. Summit's failure is a site difference."
+ },
+ "feature_sets": {
+  "job+user": [
+   "elapsed_min",
+   "limit_min",
+   "remain_min",
+   "frac_elapsed",
+   "log_elapsed",
+   "log_remain",
+   "n_nodes",
+   "n_gpu",
+   "p_kW",
+   "dp5_kW",
+   "p_rel5",
+   "u_n_prev",
+   "u_mean_log_rt",
+   "u_mean_ratio",
+   "u_frac_deadline",
+   "u_last_log_rt",
+   "elapsed_vs_user",
+   "remain_vs_user"
+  ],
+  "job": [
+   "elapsed_min",
+   "limit_min",
+   "remain_min",
+   "frac_elapsed",
+   "log_elapsed",
+   "log_remain",
+   "n_nodes",
+   "n_gpu",
+   "p_kW",
+   "dp5_kW",
+   "p_rel5"
+  ],
+  "no_limit": [
+   "elapsed_min",
+   "log_elapsed",
+   "n_nodes",
+   "n_gpu",
+   "p_kW",
+   "dp5_kW",
+   "p_rel5",
+   "u_n_prev",
+   "u_mean_log_rt",
+   "u_last_log_rt",
+   "elapsed_vs_user"
+  ],
+  "summit_like": [
+   "elapsed_min",
+   "log_elapsed",
+   "n_nodes",
+   "p_kW",
+   "dp5_kW",
+   "p_rel5",
+   "p_per_node_kW"
+  ]
+ }
+}

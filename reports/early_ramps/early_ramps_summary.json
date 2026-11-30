@@ -1,0 +1,33 @@
+{
+ "created_utc": "2026-11-30 19:56:50",
+ "thr_k_W": {
+  "1": 1921.2340624999997,
+  "5": 2932.965703124999,
+  "10": 3104.6044921874854
+ },
+ "thr_H_W": {
+  "30": 3423.29296875,
+  "60": 3580.515976562485,
+  "300": 3711.8622265625017
+ },
+ "carrier_coverage": {
+  "1": 1.0,
+  "5": 1.0,
+  "10": 1.0
+ },
+ "gate": {
+  "k_s": 5,
+  "H_s": 60,
+  "E1_best_skill": 0.46982230746016806,
+  "E1_best_model": "lgb_site",
+  "E1_skill_q05": 0.33568520358272524,
+  "E2_best_auc_continue": 0.793616527467318,
+  "continue_rate_val": 0.1631507644668086,
+  "carrier_coverage_k5": 1.0,
+  "E1": true,
+  "E2": true,
+  "E1_text": "After a ramp starts, the first 5 s predict part of the change still to come in the next minute.",
+  "E2_text": "Whether a ramp continues or reverses within a minute can be told from its first 5 s.",
+  "conclusion": "Early detection is useful: seconds after onset, both the direction and part of the size of the next minute are known."
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "created_utc": "2026-11-30 22:27:46",
+ "checks": {
+  "rows_without_job": 0,
+  "site_vs_streams_max_abs_W": 3.725290298461914e-09,
+  "identity_max_abs_W_h1": 4.6202330850064754e-09,
+  "dP_streams_vs_series_max_abs_kW_h1": 5.115907697472721e-12,
+  "identity_max_abs_W_h5": 4.6566128730773926e-09,
+  "dP_streams_vs_series_max_abs_kW_h5": 5.4711790653527714e-12,
+  "identity_max_abs_W_h15": 5.587935447692871e-09,
+  "dP_streams_vs_series_max_abs_kW_h15": 5.258016244624741e-12,
+  "jobs_vs_atlas_max_abs_kW_h1": 1.7621459846850485e-12,
+  "jobs_vs_atlas_max_abs_kW_h5": 1.8189894035458565e-12,
+  "jobs_vs_atlas_max_abs_kW_h15": 3.637978807091713e-12
+ },
+ "checks_passed": true,
+ "gate": {
+  "G1_top5_wmean": 0.4368764850698371,
+  "G2_prior_job_power_share": 0.3832659183503767,
+  "G3_auc_gain": 0.027214673485637664,
+  "G3_gain_q05": 0.009701284493007986,
+  "S1_ratio_10s": 1.7164657094286777,
+  "G1": false,
+  "G2": false,
+  "G3": false,
+  "S1": true,
+  "G1_text": "At Summit ramps are spread over many jobs.",
+  "G2_text": "Ramp carriers are not known in advance.",
+  "G3_text": "Per-job telemetry does not help (as at MIT and PM100).",
+  "S1_text": "Minute data hides fast swings at Summit too."
+ },
+ "meta": {
+  "g0": 1577836800,
+  "n_minutes": 876960,
+  "val_start_epoch": 1627776000,
+  "test_start_epoch": 1630455300,
+  "gappy_max": 0.02,
+  "thresholds": {
+   "1": {
+    "rel_p95": 0.042351870671012176,
+    "rel_p99": 0.10362928011054022,
+    "n_train": 110531,
+    "n_val": 22057,
+    "n_test": 0
+   },
+   "5": {
+    "rel_p95": 0.09572555270952063,
+    "rel_p99": 0.22330371481373584,
+    "n_train": 110464,
+    "n_val": 22049,
+    "n_test": 0
+   },
+   "15": {
+    "rel_p95": 0.15392580651041926,
+    "rel_p99": 0.3044264842685382,
+    "n_train": 110332,
+    "n_val": 22029,
+    "n_test": 0
+   }
+  },
+  "valid_minutes": 143385,
+  "val_start": "2021-08-01 00:00:00",
+  "test_start": "2021-09-01 00:15:00"
+ },
+ "jobs": 235987,
+ "days": 110,
+ "carrier_frac": 0.25
+}

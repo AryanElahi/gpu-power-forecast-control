@@ -166,21 +166,24 @@ def trailing_mean(x: np.ndarray, ok: np.ndarray, w: int, min_count: int) -> np.n
 
 
 def build_series(site: dict, g0: int, n_real: int, gappy_max: float = 0.02, val_frac: float = 0.15,
-                 test_frac: float = 0.15, horizons=HORIZONS):
+                 test_frac: float = 0.15, horizons=HORIZONS, valid=None, val_start=None, test_start=None,
+                 tz: str = "Europe/Rome"):
     """Modelling-style table on the minute grid (first n_real minutes) and the metadata.
 
     Returns (md, meta). md columns: minute_epoch, minute_local, P_kW, valid, valid60, n_jobs, gappy_share, L24_kW,
     hour_sin, hour_cos and per h: split_h{h}, ramp_h{h}, ramp99_h{h} (null where the origin is not usable).
+    Optional (other sites, e.g. Summit): `valid` replaces the job-count / gappy validity, `val_start` / `test_start`
+    (epoch s) replace the fractions, `tz` is the zone of the hour features.
     """
     P = site["P_W"][:n_real] / 1000.0
     nj = site["n_jobs"][:n_real]
     gs = np.where(site["P_W"][:n_real] > 0, site["gappy_W"][:n_real] / np.maximum(site["P_W"][:n_real], 1e-9), 0.0)
-    valid = (nj > 0) & (gs <= gappy_max)
+    valid = (nj > 0) & (gs <= gappy_max) if valid is None else np.asarray(valid[:n_real], dtype=bool)
     valid60 = trailing_mean(valid.astype(float), np.ones(n_real, bool), 60, 60) == 1.0
     L24 = trailing_mean(P, valid, 1440, 720)
     m = g0 + 60 * np.arange(n_real, dtype=np.int64)
-    test_start = int(g0 + 60 * int(n_real * (1 - test_frac)))
-    val_start = int(g0 + 60 * int(n_real * (1 - test_frac - val_frac)))
+    test_start = int(g0 + 60 * int(n_real * (1 - test_frac))) if test_start is None else int(test_start)
+    val_start = int(g0 + 60 * int(n_real * (1 - test_frac - val_frac))) if val_start is None else int(val_start)
     cols = {"minute_epoch": m, "P_kW": np.where(valid, P, np.nan), "valid": valid, "valid60": valid60,
             "n_jobs": nj.astype(np.int64), "gappy_share": gs, "L24_kW": L24}
     meta = {"g0": int(g0), "n_minutes": int(n_real), "val_start_epoch": val_start, "test_start_epoch": test_start,
@@ -210,7 +213,7 @@ def build_series(site: dict, g0: int, n_real: int, gappy_max: float = 0.02, val_
     md = md.with_columns(*[pl.col(f"ramp_h{h}").fill_nan(None).cast(pl.Int64) for h in horizons],
                          *[pl.col(f"ramp99_h{h}").fill_nan(None).cast(pl.Int64) for h in horizons],
                          pl.from_epoch("minute_epoch", time_unit="s").dt.replace_time_zone("UTC")
-                           .dt.convert_time_zone("Europe/Rome").alias("minute_local"))
+                           .dt.convert_time_zone(tz).alias("minute_local"))
     hour = md["minute_local"].dt.hour().to_numpy() + md["minute_local"].dt.minute().to_numpy() / 60.0
     md = md.with_columns(pl.Series("hour_sin", np.sin(2 * np.pi * hour / 24)),
                          pl.Series("hour_cos", np.cos(2 * np.pi * hour / 24)))

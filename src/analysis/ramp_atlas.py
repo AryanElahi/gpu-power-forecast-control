@@ -319,8 +319,10 @@ def attach_labels(mt: pl.DataFrame, md: pl.DataFrame, h: int) -> pl.DataFrame:
               .rename({f"split_h{h}": "split", f"ramp_h{h}": "ramp", f"ramp99_h{h}": "ramp99"}))
 
 
-def shares(t: pl.DataFrame, h: int) -> pl.DataFrame:
-    """Aligned shares per (split, direction, tier): sum_c contribution * sign(dP) / sum |dP|."""
+def shares(t: pl.DataFrame, h: int, cats=None) -> pl.DataFrame:
+    """Aligned shares per (split, direction, tier): sum_c contribution * sign(dP) / sum |dP|.
+    `cats`: category columns (default CATS; other sites may add e.g. "idle")."""
+    cats = CATS if cats is None else list(cats)
     d = (t.filter(pl.col("ramp").is_not_null() & pl.col("split").is_in(["train", "val"]))
           .with_columns(pl.when(pl.col("dP_md_kW") >= 0).then(pl.lit("up")).otherwise(pl.lit("down"))
                         .alias("direction"),
@@ -341,7 +343,7 @@ def shares(t: pl.DataFrame, h: int) -> pl.DataFrame:
                 denom = float(g["dP_md_kW"].abs().sum())
                 row = {"h": h, "split": split, "direction": direction, "group": gname,
                        "n": g.height, "sum_abs_dP_kW": denom}
-                for c in CATS:
+                for c in cats:
                     row[c] = float((g[c] * g["sgn"]).sum()) / denom if denom > 0 else float("nan")
                 for b, cs in BUCKETS.items():
                     row["bucket_" + b] = sum(row[c] for c in cs)
@@ -349,13 +351,14 @@ def shares(t: pl.DataFrame, h: int) -> pl.DataFrame:
     return pl.DataFrame(rows)
 
 
-def dominant(t: pl.DataFrame, h: int) -> pl.DataFrame:
+def dominant(t: pl.DataFrame, h: int, cats=None) -> pl.DataFrame:
     """For each ramp (train + val): category with the largest aligned contribution; counts."""
+    cats = CATS if cats is None else list(cats)
     d = t.filter((pl.col("ramp") == 1) & pl.col("split").is_in(["train", "val"]))
     if d.height == 0:
         return pl.DataFrame({"h": [], "split": [], "direction": [], "dominant": [], "n": []})
-    a = np.column_stack([d[c].to_numpy() for c in CATS]) * np.sign(d["dP_md_kW"].to_numpy())[:, None]
-    dom = np.array(CATS)[np.argmax(a, axis=1)]
+    a = np.column_stack([d[c].to_numpy() for c in cats]) * np.sign(d["dP_md_kW"].to_numpy())[:, None]
+    dom = np.array(cats)[np.argmax(a, axis=1)]
     frac = a.max(axis=1) / np.abs(d["dP_md_kW"].to_numpy())
     out = d.select("split").with_columns(
         pl.Series("direction", np.where(d["dP_md_kW"].to_numpy() >= 0, "up", "down")),
@@ -366,11 +369,12 @@ def dominant(t: pl.DataFrame, h: int) -> pl.DataFrame:
                .sort("split", "direction", "n", descending=[False, False, True]))
 
 
-def top_events(t: pl.DataFrame, h: int, k: int = 15) -> pl.DataFrame:
+def top_events(t: pl.DataFrame, h: int, k: int = 15, cats=None) -> pl.DataFrame:
+    cats = CATS if cats is None else list(cats)
     d = t.filter((pl.col("ramp") == 1) & pl.col("split").is_in(["train", "val"]))
     return (d.with_columns(pl.col("dP_md_kW").abs().alias("_a")).sort("_a", descending=True).head(k)
              .with_columns(pl.from_epoch("minute_epoch", time_unit="s").alias("minute_local"))
-             .select(["minute_local", "split", "P_kW", "dP_md_kW", *CATS]))
+             .select(["minute_local", "split", "P_kW", "dP_md_kW", *cats]))
 
 
 # ----------------------------------------------------------------------------- self test

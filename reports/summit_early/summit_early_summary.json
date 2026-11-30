@@ -1,0 +1,34 @@
+{
+ "created_utc": "2026-11-30 23:30:06",
+ "gate": {
+  "series": "ac",
+  "k_s": 10,
+  "H_s": 60,
+  "n_val": 217,
+  "E1_best_skill": 0.008187191819462036,
+  "E1_q05": -0.07447393570816317,
+  "E2_auc_continue": 0.6266323024054983,
+  "best_baseline": "B2_constant",
+  "beta": 0.3125484915431654,
+  "F1_skill_vs_best_baseline": 0.0685555230614503,
+  "F1_q05": 0.003985767703677149,
+  "F2_auc_size_only": 0.4915807560137457,
+  "F2_gain": 0.1350515463917526,
+  "continue_rate_val": 0.5529953917050692,
+  "E1": false,
+  "E2": false,
+  "F1": false,
+  "F2": true,
+  "conclusion": "At Summit (10-s data) early detection does not go beyond 'spikes fall back': the MIT result does not replicate at 10 s."
+ },
+ "ks_s": [
+  10,
+  30,
+  60
+ ],
+ "hs_s": [
+  30,
+  60,
+  300
+ ]
+}

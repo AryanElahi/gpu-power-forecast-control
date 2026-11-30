@@ -1,0 +1,22 @@
+{
+ "created_utc": "2026-11-30 20:09:16",
+ "gate": {
+  "k_s": 5,
+  "H_s": 60,
+  "F0_skill_vs_R0": 0.46982230746016806,
+  "F0_nb38": 0.47,
+  "best_baseline": "B3_size_only",
+  "beta": 0.5784509639480685,
+  "F1_skill_vs_best": 0.27033674439984556,
+  "F1_q05": 0.19451961898415615,
+  "F2_auc_model": 0.793616527467318,
+  "F2_auc_size_only": 0.5388976311420273,
+  "F2_gain": 0.25471889632529077,
+  "F0": true,
+  "F1": true,
+  "F2": true,
+  "F1_text": "The first 5 s predict the rest of the ramp beyond a fixed fall-back: the notebook 38 size result stands.",
+  "F2_text": "Whether a ramp continues is told by more than its size: the notebook 38 direction result stands.",
+  "conclusion": "The first 5 s predict the rest of the ramp beyond a fixed fall-back: the notebook 38 size result stands. Whether a ramp continues is told by more than its size: the notebook 38 direction result stands."
+ }
+}

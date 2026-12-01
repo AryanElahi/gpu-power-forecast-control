@@ -1,0 +1,28 @@
+{
+ "created_utc": "2026-12-01 00:21:42",
+ "site": "summit",
+ "h": 15,
+ "features": [
+  "elapsed_min",
+  "log_elapsed",
+  "n_nodes",
+  "p_kW",
+  "dp5_kW",
+  "p_rel5",
+  "p_per_node_kW"
+ ],
+ "params": {
+  "n_estimators": 400,
+  "learning_rate": 0.05,
+  "num_leaves": 63,
+  "min_child_samples": 200,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.8,
+  "reg_lambda": 1.0,
+  "verbose": -1,
+  "n_jobs": -1
+ },
+ "origin_step": 10,
+ "job_rows": 839339
+}

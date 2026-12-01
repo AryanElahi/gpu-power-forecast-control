@@ -108,6 +108,68 @@ def reduce_file(path, batch_rows: int = 1_048_576) -> dict | None:
     return {"site10": site, "jobmin": jm, "idlemin": im, "jobinfo": ji}
 
 
+def host_bucket(hosts, n_buckets: int) -> dict:
+    """Stable bucket of each hostname (crc32 mod n; the same in every Python / polars version)."""
+    import zlib
+    return {h: zlib.crc32(str(h).encode()) % n_buckets for h in hosts}
+
+
+def reduce_buckets(path, n_buckets: int = 64, batch_rows: int = 1_048_576) -> pl.DataFrame | None:
+    """10-s node AC / GPU sums per host bucket (sub-sites of any size = unions of buckets). None for an empty file.
+    Columns: ts, bucket, n_rows, ac_W, gpu_W."""
+    pf = pq.ParquetFile(str(path))
+    if pf.metadata.num_rows == 0:
+        return None
+    cols = ["timestamp", "hostname"] + GPU_COLS + AC_COLS
+    missing = [c for c in cols if c not in set(pf.schema_arrow.names)]
+    assert not missing, f"columns missing in {path}: {missing}"
+    cache, parts = {}, []
+    for rb in pf.iter_batches(batch_size=batch_rows, columns=cols):
+        tb = pl.from_arrow(rb)
+        new = [h for h in tb["hostname"].unique().to_list() if h not in cache]
+        cache.update(host_bucket(new, n_buckets))
+        hb = pl.DataFrame({"hostname": list(cache), "bucket": list(cache.values())},
+                          schema={"hostname": tb.schema["hostname"], "bucket": pl.Int16})
+        d = (tb.with_columns(pl.col(GPU_COLS + AC_COLS).cast(pl.Float64)).join(hb, on="hostname", how="left")
+               .select(_epoch_s("timestamp").alias("ts"), "bucket", pl.sum_horizontal(AC_COLS).alias("ac_W"),
+                       pl.sum_horizontal(GPU_COLS).alias("gpu_W")))
+        parts.append(d.group_by("ts", "bucket").agg(pl.len().alias("n_rows"), pl.col("ac_W").sum(), pl.col("gpu_W").sum()))
+    return (pl.concat(parts).group_by("ts", "bucket").agg(pl.all().sum())
+              .with_columns(pl.col("n_rows").cast(pl.Int32)).sort("ts", "bucket"))
+
+
+def write_buckets(df: pl.DataFrame | None, out_dir, day: str) -> None:
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if df is not None:
+        tmp = out_dir / f"buckets_{day}.parquet.tmp"
+        df.write_parquet(tmp)
+        os.replace(tmp, out_dir / f"buckets_{day}.parquet")
+    (out_dir / f"done_{day}.txt").write_text(("empty " if df is None else "") + time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()))
+
+
+def subsite_series(bucket_dir, groups: dict, days, min_node_frac: float = 0.98):
+    """Regular 10-s grid over the given days and one series per sub-site (a sub-site = a list of buckets).
+    Returns T0 (epoch s), n_steps, {name: (P_W, G_W, valid)}. Valid: the step exists and the sub-site's node rows are
+    >= min_node_frac of their month segment's median (as site_minutes)."""
+    fs = [Path(bucket_dir) / f"buckets_{d}.parquet" for d in days]
+    B = pl.concat([pl.read_parquet(f) for f in fs if f.exists()])
+    T0 = int(B["ts"].min())
+    n = int((B["ts"].max() - T0) // STEP_S) + 1
+    out = {}
+    for name, bl in groups.items():
+        g = (B.filter(pl.col("bucket").is_in(list(bl))).group_by("ts")
+              .agg(pl.col("n_rows").sum(), pl.col("ac_W").sum(), pl.col("gpu_W").sum())
+              .with_columns(pl.from_epoch("ts").dt.strftime("%Y%m").alias("seg")))
+        med = g.group_by("seg").agg(pl.col("n_rows").median().alias("med"))
+        g = g.join(med, on="seg").with_columns((pl.col("n_rows") >= min_node_frac * pl.col("med")).alias("ok"))
+        i = ((g["ts"] - T0) // STEP_S).to_numpy()
+        P, G, V = np.zeros(n), np.zeros(n), np.zeros(n, bool)
+        P[i], G[i], V[i] = g["ac_W"].to_numpy(), g["gpu_W"].to_numpy(), g["ok"].to_numpy()
+        out[name] = (P, G, V)
+    return T0, n, out
+
+
 def write_day(red: dict | None, out_dir, day: str) -> None:
     """Write the reduced tables of one day atomically (the marker file goes last). red = None (empty raw file): only
     the marker, with the word "empty", so the day counts as done and has no tables."""
@@ -337,5 +399,20 @@ def self_test(verbose: bool = True) -> None:
         vp = site_minutes(part, g0, n)["valid"]
         d2 = (s10.filter(pl.col("ts") >= cut)["ts"].to_numpy() - g0) // 60
         assert not vp[np.unique(d2)].any() and vp.sum() == sm["valid"].sum() - sm["valid"][np.unique(d2)].sum()
+        # host buckets: sums over all buckets = site sums; stable mapping; sub-site series
+        bk = reduce_buckets(raw, n_buckets=8, batch_rows=150_000)
+        tot = bk.group_by("ts").agg(pl.col("n_rows").sum(), pl.col("ac_W").sum()).sort("ts")
+        assert np.array_equal(tot["n_rows"].to_numpy(), s["n_rows"].to_numpy())
+        assert np.allclose(tot["ac_W"].to_numpy(), s["ac_W"].to_numpy(), rtol=1e-12)
+        assert host_bucket(["node-a"], 8) == host_bucket(["node-a"], 8) and bk["bucket"].n_unique() <= 8
+        assert reduce_buckets(empty) is None
+        bdir = tmp / "buckets"
+        write_buckets(bk, bdir, "20200101"); write_buckets(None, bdir, "20200103")
+        assert days_done(bdir) == ["20200101", "20200103"] and days_empty(bdir) == ["20200103"]
+        T0b, nb, ser = subsite_series(bdir, {"all": list(range(8)), "half": [0, 1, 2, 3]}, ["20200101"])
+        Pa, _, Va = ser["all"]
+        ii = ((s["ts"] - T0b) // STEP_S).to_numpy()
+        assert np.allclose(Pa[ii], s["ac_W"].to_numpy()) and Va[ii].mean() > 0.99
+        assert (ser["half"][0] <= Pa + 1e-9).all() and ser["half"][0].sum() > 0
     if verbose:
-        print("summit self_test passed: reduction, energy conservation, jobs, parts, site minutes, validity, swings")
+        print("summit self_test passed: reduction, energy conservation, jobs, parts, site minutes, validity, swings, host buckets")

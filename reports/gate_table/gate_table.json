@@ -1,0 +1,457 @@
+{
+ "conclusion": "Nominal passes not significant after Holm: T5, T17.",
+ "n_tests": 18,
+ "family": [
+  {
+   "id": "T1",
+   "notebook": "30",
+   "site": "MIT",
+   "criterion": "G3 per-job telemetry AUC gain",
+   "estimate": -0.029152045424222894,
+   "q05": -0.05034893325735428,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.9881563798302373,
+   "gate_pass_as_run": false,
+   "p_holm": 1.0,
+   "p_bh": 0.9881563798302372,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T2",
+   "notebook": "30-PM100",
+   "site": "PM100",
+   "criterion": "G3 per-job telemetry AUC gain",
+   "estimate": -0.012168738170703297,
+   "q05": -0.032410969626513186,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.8386228177386267,
+   "gate_pass_as_run": false,
+   "p_holm": 1.0,
+   "p_bh": 0.9881563798302372,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T3",
+   "notebook": "31",
+   "site": "PM100",
+   "criterion": "P1 job-end AUC gain (h15)",
+   "estimate": 0.05465197014525136,
+   "q05": 0.02958675130138319,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.00016762213976351248,
+   "gate_pass_as_run": true,
+   "p_holm": 0.0026819542362161997,
+   "p_bh": 0.0010057328385810749,
+   "survives_holm": true,
+   "survives_bh": true
+  },
+  {
+   "id": "T4",
+   "notebook": "32",
+   "site": "MIT",
+   "criterion": "P1 job-end AUC gain (h15)",
+   "estimate": -0.015063921811101944,
+   "q05": -0.07693314972459715,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.6556018152872456,
+   "gate_pass_as_run": false,
+   "p_holm": 1.0,
+   "p_bh": 0.8429166196550301,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T5",
+   "notebook": "33",
+   "site": "MIT 1 week (1 s)",
+   "criterion": "S3 AUC gain at 10 s",
+   "estimate": 0.0007821077555987266,
+   "q05": 2.1494851156433903e-05,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.04538622477609622,
+   "gate_pass_as_run": true,
+   "p_holm": 0.40847602298486596,
+   "p_bh": 0.08169520459697319,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T6",
+   "notebook": "37",
+   "site": "MIT 31 weeks (1 s)",
+   "criterion": "S3 AUC gain at 10 s",
+   "estimate": -0.0004783082198160926,
+   "q05": -0.0010666642042448215,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.9094205946067113,
+   "gate_pass_as_run": false,
+   "p_holm": 1.0,
+   "p_bh": 0.9881563798302372,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T7",
+   "notebook": "34",
+   "site": "PM100",
+   "criterion": "two-stage down-ramp gain (h15)",
+   "estimate": 0.05531706724424318,
+   "q05": -0.011086738472441937,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.08530757698794889,
+   "gate_pass_as_run": false,
+   "p_holm": 0.6531352495851737,
+   "p_bh": 0.12796136548192333,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T8",
+   "notebook": "38",
+   "site": "MIT (1 s)",
+   "criterion": "E1 early skill vs R = 0",
+   "estimate": 0.46982230746016806,
+   "q05": 0.33568520358272524,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 4.176224255303396e-09,
+   "gate_pass_as_run": true,
+   "p_holm": 7.099581234015773e-08,
+   "p_bh": 3.758601829773056e-08,
+   "survives_holm": true,
+   "survives_bh": true
+  },
+  {
+   "id": "T9",
+   "notebook": "38b",
+   "site": "MIT (1 s)",
+   "criterion": "F1 skill vs best fall-back",
+   "estimate": 0.27033674439984556,
+   "q05": 0.19451961898415615,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 2.2462108839604866e-09,
+   "gate_pass_as_run": true,
+   "p_holm": 4.043179591128876e-08,
+   "p_bh": 3.758601829773056e-08,
+   "survives_holm": true,
+   "survives_bh": true
+  },
+  {
+   "id": "T10",
+   "notebook": "40",
+   "site": "Summit",
+   "criterion": "G3 per-job telemetry AUC gain",
+   "estimate": 0.027214673485637664,
+   "q05": 0.009701284493007986,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.005294214909948303,
+   "gate_pass_as_run": false,
+   "p_holm": 0.06353057891937963,
+   "p_bh": 0.013613695482724206,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T11",
+   "notebook": "41",
+   "site": "Summit",
+   "criterion": "P1 job-end AUC gain (h15)",
+   "estimate": 0.010320273289861848,
+   "q05": -0.0018561802629172785,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.08164190619814671,
+   "gate_pass_as_run": false,
+   "p_holm": 0.6531352495851737,
+   "p_bh": 0.12796136548192333,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T12",
+   "notebook": "41b",
+   "site": "PM100",
+   "criterion": "L1 job-end gain, Summit-like features",
+   "estimate": 0.07213670443861231,
+   "q05": 0.03169217878300524,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.0016744434481700265,
+   "gate_pass_as_run": true,
+   "p_holm": 0.02344220827438037,
+   "p_bh": 0.006027996413412095,
+   "survives_holm": true,
+   "survives_bh": true
+  },
+  {
+   "id": "T13",
+   "notebook": "42",
+   "site": "Summit (10 s)",
+   "criterion": "E1 early skill vs R = 0",
+   "estimate": 0.008187191819462036,
+   "q05": -0.07447393570816317,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.4352927060337297,
+   "gate_pass_as_run": false,
+   "p_holm": 1.0,
+   "p_bh": 0.6027129775851642,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T14",
+   "notebook": "42",
+   "site": "Summit (10 s)",
+   "criterion": "F1 skill vs best baseline",
+   "estimate": 0.0685555230614503,
+   "q05": 0.003985767703677149,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.04037183758597007,
+   "gate_pass_as_run": false,
+   "p_holm": 0.4037183758597007,
+   "p_bh": 0.08074367517194014,
+   "survives_holm": false,
+   "survives_bh": false
+  },
+  {
+   "id": "T15",
+   "notebook": "42b",
+   "site": "MIT (10 s)",
+   "criterion": "E1 early skill vs R = 0",
+   "estimate": 0.3426229213016545,
+   "q05": 0.13717938940192684,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.003042547967180065,
+   "gate_pass_as_run": true,
+   "p_holm": 0.03955312357334084,
+   "p_bh": 0.009127643901540194,
+   "survives_holm": true,
+   "survives_bh": true
+  },
+  {
+   "id": "T16",
+   "notebook": "42b",
+   "site": "MIT (10 s)",
+   "criterion": "F1 skill vs best baseline",
+   "estimate": 0.3341859321577425,
+   "q05": 0.1677573684648367,
+   "p_kind": "bootstrap normal approx.",
+   "p_raw": 0.0004785546468455415,
+   "gate_pass_as_run": true,
+   "p_holm": 0.0071783197026831225,
+   "p_bh": 0.0021534959108049367,
+   "survives_holm": true,
+   "survives_bh": true
+  },
+  {
+   "id": "T17",
+   "notebook": "43",
+   "site": "3 sites (14 site-months)",
+   "criterion": "R1 rho(top-5 down share, job-end gain) < 0",
+   "estimate": -0.6615384615384616,
+   "q05": null,
+   "p_kind": "permutation",
+   "p_raw": 0.0079,
+   "gate_pass_as_run": true,
+   "p_holm": 0.0869,
+   "p_bh": 0.017775000000000003,
+   "survives_holm": false,
+   "survives_bh": true
+  },
+  {
+   "id": "T18",
+   "notebook": "46",
+   "site": "Summit sub-sites (39)",
+   "criterion": "S1 rho(log nodes, F1) < 0",
+   "estimate": 0.2885125853886966,
+   "q05": null,
+   "p_kind": "permutation",
+   "p_raw": 0.9634,
+   "gate_pass_as_run": false,
+   "p_holm": 1.0,
+   "p_bh": 0.9881563798302372,
+   "survives_holm": false,
+   "survives_bh": false
+  }
+ ],
+ "thresholds": [
+  {
+   "notebook": "30",
+   "site": "MIT",
+   "criterion": "G1 top-5 job share of ramps",
+   "value": 0.32670420378782744,
+   "pass": false
+  },
+  {
+   "notebook": "30",
+   "site": "MIT",
+   "criterion": "G2 carrier power known in advance",
+   "value": 0.8646158998349719,
+   "pass": true
+  },
+  {
+   "notebook": "30-PM100",
+   "site": "PM100",
+   "criterion": "G1 top-5 job share of ramps",
+   "value": 0.1493204807565256,
+   "pass": false
+  },
+  {
+   "notebook": "30-PM100",
+   "site": "PM100",
+   "criterion": "G2 carrier power known in advance",
+   "value": 0.702938737741199,
+   "pass": true
+  },
+  {
+   "notebook": "31",
+   "site": "PM100",
+   "criterion": "P2 R2 of end drop by expected drop",
+   "value": 0.35046098395650294,
+   "pass": true
+  },
+  {
+   "notebook": "32",
+   "site": "MIT",
+   "criterion": "P2 R2 of end drop by expected drop",
+   "value": 0.07710311810078174,
+   "pass": false
+  },
+  {
+   "notebook": "33",
+   "site": "MIT 1 week",
+   "criterion": "S1 swing / minute-change ratio",
+   "value": 3.577015558633086,
+   "pass": true
+  },
+  {
+   "notebook": "33",
+   "site": "MIT 1 week",
+   "criterion": "S2 top-5 share at 10 s",
+   "value": 0.9939198278782031,
+   "pass": true
+  },
+  {
+   "notebook": "37",
+   "site": "MIT 31 weeks",
+   "criterion": "S1 swing / minute-change ratio",
+   "value": 4.2042239467574465,
+   "pass": true
+  },
+  {
+   "notebook": "37",
+   "site": "MIT 31 weeks",
+   "criterion": "S2 top-5 share at 10 s",
+   "value": 0.5101393441492919,
+   "pass": false
+  },
+  {
+   "notebook": "37",
+   "site": "MIT 31 weeks",
+   "criterion": "C1 share of top job",
+   "value": 0.09873640730140205,
+   "pass": true
+  },
+  {
+   "notebook": "37",
+   "site": "MIT 31 weeks",
+   "criterion": "C2 rest top-5 share",
+   "value": 0.4872758404165569,
+   "pass": false
+  },
+  {
+   "notebook": "38",
+   "site": "MIT (1 s)",
+   "criterion": "E2 continuation AUC",
+   "value": 0.793616527467318,
+   "pass": true
+  },
+  {
+   "notebook": "38b",
+   "site": "MIT (1 s)",
+   "criterion": "F2 AUC gain over size only",
+   "value": 0.25471889632529077,
+   "pass": true
+  },
+  {
+   "notebook": "40",
+   "site": "Summit",
+   "criterion": "G1 top-5 job share of ramps",
+   "value": 0.4368764850698371,
+   "pass": false
+  },
+  {
+   "notebook": "40",
+   "site": "Summit",
+   "criterion": "G2 carrier power known in advance",
+   "value": 0.3832659183503767,
+   "pass": false
+  },
+  {
+   "notebook": "40",
+   "site": "Summit",
+   "criterion": "S1 10-s swing ratio",
+   "value": 1.7164657094286777,
+   "pass": true
+  },
+  {
+   "notebook": "41",
+   "site": "Summit",
+   "criterion": "P2 R2 of end drop by expected drop",
+   "value": 0.0713645038096975,
+   "pass": false
+  },
+  {
+   "notebook": "42",
+   "site": "Summit (10 s)",
+   "criterion": "E2 continuation AUC",
+   "value": 0.6266323024054983,
+   "pass": false
+  },
+  {
+   "notebook": "42",
+   "site": "Summit (10 s)",
+   "criterion": "F2 AUC gain over size only",
+   "value": 0.1350515463917526,
+   "pass": true
+  },
+  {
+   "notebook": "42b",
+   "site": "MIT (10 s)",
+   "criterion": "E2 continuation AUC",
+   "value": 0.8416242838415227,
+   "pass": true
+  },
+  {
+   "notebook": "42b",
+   "site": "MIT (10 s)",
+   "criterion": "F2 AUC gain over size only",
+   "value": 0.28361165396193444,
+   "pass": true
+  },
+  {
+   "notebook": "43",
+   "site": "3 sites",
+   "criterion": "R2 within-site rho",
+   "value": -0.054945054945054944,
+   "pass": false
+  },
+  {
+   "notebook": "46",
+   "site": "Summit sub-sites",
+   "criterion": "S2 median F1 of 72-node groups",
+   "value": 0.059317565316940435,
+   "pass": false
+  }
+ ],
+ "confirmation": [
+  {
+   "notebook": "35",
+   "site": "PM100 test month",
+   "criterion": "P1 job-end AUC gain (h15)",
+   "estimate": 0.37754249552678665,
+   "q05": 0.23485707249191098,
+   "p_raw": 6.737479587903827e-06,
+   "pass": true
+  }
+ ]
+}

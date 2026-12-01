@@ -1,0 +1,22 @@
+{
+ "n_units": 14,
+ "units_by_site": {
+  "MIT": 6,
+  "PM100": 5,
+  "Summit": 3
+ },
+ "R1_rho_X1_gain": -0.6615384615384616,
+ "R1_perm_p_one_sided_neg": 0.0079,
+ "R2_rho_within_site": -0.054945054945054944,
+ "rho_within_each_site": {
+  "MIT": 0.6,
+  "PM100": -0.8999999999999998,
+  "Summit": -1.0
+ },
+ "original_direction_p_one_sided_pos": 0.9929,
+ "secondary_rho_X2_gain": 0.3318681318681319,
+ "secondary_rho_X1_r2": -0.6571428571428571,
+ "R1": true,
+ "R2": false,
+ "conclusion": "Across sites job-end gains go with spread-out down-ramps, not within sites: may be a site difference only."
+}

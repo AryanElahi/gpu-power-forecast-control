@@ -1,0 +1,21 @@
+{
+ "variant": "Summit reuse tables",
+ "n_units": 14,
+ "units_by_site": {
+  "MIT": 6,
+  "PM100": 5,
+  "Summit": 3
+ },
+ "R1_rho_X1_gain": -0.6395604395604396,
+ "R1_perm_p_one_sided_neg": 0.0098,
+ "R2_rho_within_site": -0.22637362637362637,
+ "rho_within_each_site": {
+  "MIT": 0.6,
+  "PM100": -0.8999999999999998,
+  "Summit": -0.5
+ },
+ "secondary_rho_X2_gain": 0.3626373626373627,
+ "R1": true,
+ "R2": false,
+ "conclusion": "Across sites job-end gains go with spread-out down-ramps, not within sites: may be a site difference only."
+}

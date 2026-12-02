@@ -1,0 +1,41 @@
+{
+ "created_utc": "2026-12-01 08:38:24",
+ "gate": {
+  "C5_n_val": 2640,
+  "n_random_sets": 8,
+  "M": 12,
+  "M1_F1_C5": 0.021480783238753576,
+  "M1_q05": 0.011316586111631183,
+  "M2_diff": -0.15227705154684634,
+  "M2_q05": -0.2068963413045193,
+  "F1_random_median": 0.17375783478559992,
+  "M1": false,
+  "M2": false,
+  "conclusion": "Job size does not explain the Summit result: even the power of small jobs is not predictable at Summit (hardware, telemetry or workload type remain)."
+ },
+ "classes": {
+  "C5": [
+   1,
+   45
+  ],
+  "C4": [
+   46,
+   91
+  ],
+  "C3": [
+   92,
+   921
+  ],
+  "C12": [
+   922,
+   1000000
+  ]
+ },
+ "idle_level_W": {
+  "202108": 708.4427779385665,
+  "202001": 582.6314865701577,
+  "202008": 603.4461460844,
+  "202102": 713.6183113630327
+ },
+ "jobs_total": 235987
+}

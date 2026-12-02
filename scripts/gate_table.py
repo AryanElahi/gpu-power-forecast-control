@@ -1,5 +1,5 @@
 """One table of all gates of the ramp-predictability line (notebooks 30-46), with Holm and Benjamini-Hochberg
-corrections over the 18 inferential criteria. Rules fixed in project-archive/03-plans/gate-table.md before running.
+corrections over the 20 inferential criteria (18 + nb 48 M1 / M2). Rules fixed in project-archive/03-plans/gate-table.md before running.
 
 Reads only the committed summary JSONs in reports/. Writes reports/gate_table/{gate_table.csv, gate_table.md,
 gate_table.json}.
@@ -73,7 +73,16 @@ FAMILY = [
     ("T16", "42b", "MIT (10 s)", "F1 skill vs best baseline", "early_mit10/mit10_early_summary.json", "F1_skill_vs_best_baseline", "F1_q05", None, "F1"),
     ("T17", "43", "3 sites (14 site-months)", "R1 rho(top-5 down share, job-end gain) < 0", "site_rule_joint/joint_gate.json", "R1_rho_X1_gain", None, "R1_perm_p_one_sided_neg", "R1"),
     ("T18", "46", "Summit sub-sites (39)", "S1 rho(log nodes, F1) < 0", "summit_subsites/subsite_summary.json", "S1_rho_lognodes_F1", None, "S1_perm_p_one_sided", "S1"),
+    ("T19", "48", "Summit job classes", "M1 F1 of small jobs (C5, 1-45 nodes) >= 0.10", "summit_job_mix/job_mix_summary.json", "M1_F1_C5", "M1_q05", None, "M1"),
+    ("T20", "48", "Summit job classes", "M2 F1(C5) - median F1(random equal-size job sets) >= 0.05", "summit_job_mix/job_mix_summary.json", "M2_diff", "M2_q05", None, "M2"),
 ]
+
+# Summit per-job rows re-run on carried tables (03-plans/summit-carried-rerun.md). The end rule failed calibration, so
+# the two bounds are "cut at midnight" (original) and "carried until the nodes are reused". Replacement rule (fixed
+# before the re-run): a decision stands only if both bounds agree, otherwise "not decidable"; p = the larger of the two.
+BOUNDS = {"T10": "summit_reuse/summit_summary.json",
+          "T11": "summit_job_ends_reuse/job_ends_summary.json",
+          "T17": "site_rule_joint/joint_gate_reuse.json"}
 
 # Threshold criteria (no test): (notebook, site, criterion, json, value key, pass key)
 THRESH = [
@@ -123,9 +132,19 @@ def build():
             passed = q05 > 0
         else:
             passed = bool(g[passk])
-        rows.append({"id": tid, "notebook": nb, "site": site, "criterion": crit, "estimate": est, "q05": q05,
-                     "p_kind": "permutation" if pk else "bootstrap normal approx.", "p_raw": p,
-                     "gate_pass_as_run": passed})
+        row = {"id": tid, "notebook": nb, "site": site, "criterion": crit, "estimate": est, "q05": q05,
+               "p_kind": "permutation" if pk else "bootstrap normal approx.", "p_raw": p,
+               "gate_pass_as_run": passed, "estimate_reuse": None, "q05_reuse": None,
+               "decision": "pass" if passed else "fail"}
+        if tid in BOUNDS:
+            g2 = gate_of(load(BOUNDS[tid]))
+            e2 = float(g2[ek])
+            q2 = float(g2[qk]) if qk else None
+            p2 = float(g2[pk]) if pk else p_from_q05(e2, q2)
+            pass2 = bool(g2[passk])
+            row.update(estimate_reuse=e2, q05_reuse=q2, p_raw=max(p, p2), gate_pass_as_run=bool(passed and pass2),
+                       decision=("pass" if passed and pass2 else "fail" if not (passed or pass2) else "not decidable"))
+        rows.append(row)
     ps = [r["p_raw"] for r in rows]
     for r, h, b in zip(rows, holm(ps), bh(ps)):
         r["p_holm"], r["p_bh"] = h, b
@@ -162,19 +181,24 @@ def write(rows, thr, conf):
         f'"{r[c]}"' if isinstance(r[c], str) else ("" if r[c] is None else str(r[c])) for c in cols) for r in rows]) + "\n")
     passes = [r for r in rows if r["gate_pass_as_run"]]
     lost = [r["id"] for r in passes if not r["survives_holm"]]
-    text = ("Every positive gate holds after a Holm correction over 18 tests." if not lost else
+    text = (f"Every positive gate holds after a Holm correction over {len(rows)} tests." if not lost else
             f"Nominal passes not significant after Holm: {', '.join(lost)}.")
-    md = ["# Gate table (ramp-predictability line, notebooks 30–46)", "",
+    md = ["# Gate table (ramp-predictability line, notebooks 30–48)", "",
           "Rules: `project-archive/03-plans/gate-table.md` (fixed before computing). One-sided tests of effect > 0; "
           "bootstrap p-values are a normal approximation from the estimate and the day-block q05.", "",
           f"**Result: {text}** ({len(passes)} of {len(rows)} criteria passed as run; "
           f"{sum(r['survives_holm'] for r in rows)} survive Holm, {sum(r['survives_bh'] for r in rows)} survive BH.)", "",
           "## Inferential criteria (corrected together)", "",
-          "| id | nb | site | criterion | estimate | q05 | p raw | p Holm | p BH | pass as run | survives Holm |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| id | nb | site | criterion | estimate | q05 | estimate / q05 (reuse) | p raw | p Holm | p BH | decision | survives Holm |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        md.append(f"| {r['id']} | {r['notebook']} | {r['site']} | {r['criterion']} | {fmt(r['estimate'])} | {fmt(r['q05'])} | "
-                  f"{fmt(r['p_raw'], 4)} | {fmt(r['p_holm'], 4)} | {fmt(r['p_bh'], 4)} | {fmt(r['gate_pass_as_run'])} | {fmt(r['survives_holm'])} |")
+        alt = ("" if r["estimate_reuse"] is None else fmt(r["estimate_reuse"]) if r["q05_reuse"] is None
+               else f"{fmt(r['estimate_reuse'])} / {fmt(r['q05_reuse'])}")
+        md.append(f"| {r['id']} | {r['notebook']} | {r['site']} | {r['criterion']} | {fmt(r['estimate'])} | {fmt(r['q05'])} | {alt} | "
+                  f"{fmt(r['p_raw'], 4)} | {fmt(r['p_holm'], 4)} | {fmt(r['p_bh'], 4)} | {r['decision']} | {fmt(r['survives_holm'])} |")
+    md += ["", "Summit per-job rows (T10, T11, T17): ClusterWise cuts jobs at midnight; estimate = cut at midnight (original), "
+           "reuse = jobs carried until their nodes are reused (03-plans/summit-carried-rerun.md). A decision stands only if both "
+           "bounds agree; p raw = the larger of the two."]
     md += ["", "## Threshold criteria (no test, not corrected)", "", "| nb | site | criterion | value | pass |", "|---|---|---|---|---|"]
     md += [f"| {t['notebook']} | {t['site']} | {t['criterion']} | {fmt(t['value'])} | {fmt(t['pass'])} |" for t in thr]
     md += ["", "## Confirmation on a test month (single pre-specified test, not in the family)", "",

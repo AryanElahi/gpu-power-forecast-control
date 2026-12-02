@@ -1,19 +1,21 @@
-id,notebook,site,criterion,estimate,q05,p_kind,p_raw,gate_pass_as_run,p_holm,p_bh,survives_holm,survives_bh
-"T1","30","MIT","G3 per-job telemetry AUC gain",-0.029152045424222894,-0.05034893325735428,"bootstrap normal approx.",0.9881563798302373,False,1.0,0.9881563798302372,False,False
-"T2","30-PM100","PM100","G3 per-job telemetry AUC gain",-0.012168738170703297,-0.032410969626513186,"bootstrap normal approx.",0.8386228177386267,False,1.0,0.9881563798302372,False,False
-"T3","31","PM100","P1 job-end AUC gain (h15)",0.05465197014525136,0.02958675130138319,"bootstrap normal approx.",0.00016762213976351248,True,0.0026819542362161997,0.0010057328385810749,True,True
-"T4","32","MIT","P1 job-end AUC gain (h15)",-0.015063921811101944,-0.07693314972459715,"bootstrap normal approx.",0.6556018152872456,False,1.0,0.8429166196550301,False,False
-"T5","33","MIT 1 week (1 s)","S3 AUC gain at 10 s",0.0007821077555987266,2.1494851156433903e-05,"bootstrap normal approx.",0.04538622477609622,True,0.40847602298486596,0.08169520459697319,False,False
-"T6","37","MIT 31 weeks (1 s)","S3 AUC gain at 10 s",-0.0004783082198160926,-0.0010666642042448215,"bootstrap normal approx.",0.9094205946067113,False,1.0,0.9881563798302372,False,False
-"T7","34","PM100","two-stage down-ramp gain (h15)",0.05531706724424318,-0.011086738472441937,"bootstrap normal approx.",0.08530757698794889,False,0.6531352495851737,0.12796136548192333,False,False
-"T8","38","MIT (1 s)","E1 early skill vs R = 0",0.46982230746016806,0.33568520358272524,"bootstrap normal approx.",4.176224255303396e-09,True,7.099581234015773e-08,3.758601829773056e-08,True,True
-"T9","38b","MIT (1 s)","F1 skill vs best fall-back",0.27033674439984556,0.19451961898415615,"bootstrap normal approx.",2.2462108839604866e-09,True,4.043179591128876e-08,3.758601829773056e-08,True,True
-"T10","40","Summit","G3 per-job telemetry AUC gain",0.027214673485637664,0.009701284493007986,"bootstrap normal approx.",0.005294214909948303,False,0.06353057891937963,0.013613695482724206,False,False
-"T11","41","Summit","P1 job-end AUC gain (h15)",0.010320273289861848,-0.0018561802629172785,"bootstrap normal approx.",0.08164190619814671,False,0.6531352495851737,0.12796136548192333,False,False
-"T12","41b","PM100","L1 job-end gain, Summit-like features",0.07213670443861231,0.03169217878300524,"bootstrap normal approx.",0.0016744434481700265,True,0.02344220827438037,0.006027996413412095,True,True
-"T13","42","Summit (10 s)","E1 early skill vs R = 0",0.008187191819462036,-0.07447393570816317,"bootstrap normal approx.",0.4352927060337297,False,1.0,0.6027129775851642,False,False
-"T14","42","Summit (10 s)","F1 skill vs best baseline",0.0685555230614503,0.003985767703677149,"bootstrap normal approx.",0.04037183758597007,False,0.4037183758597007,0.08074367517194014,False,False
-"T15","42b","MIT (10 s)","E1 early skill vs R = 0",0.3426229213016545,0.13717938940192684,"bootstrap normal approx.",0.003042547967180065,True,0.03955312357334084,0.009127643901540194,True,True
-"T16","42b","MIT (10 s)","F1 skill vs best baseline",0.3341859321577425,0.1677573684648367,"bootstrap normal approx.",0.0004785546468455415,True,0.0071783197026831225,0.0021534959108049367,True,True
-"T17","43","3 sites (14 site-months)","R1 rho(top-5 down share, job-end gain) < 0",-0.6615384615384616,,"permutation",0.0079,True,0.0869,0.017775000000000003,False,True
-"T18","46","Summit sub-sites (39)","S1 rho(log nodes, F1) < 0",0.2885125853886966,,"permutation",0.9634,False,1.0,0.9881563798302372,False,False
+id,notebook,site,criterion,estimate,q05,p_kind,p_raw,gate_pass_as_run,estimate_reuse,q05_reuse,decision,p_holm,p_bh,survives_holm,survives_bh
+"T1","30","MIT","G3 per-job telemetry AUC gain",-0.029152045424222894,-0.05034893325735428,"bootstrap normal approx.",0.9881563798302373,False,,,"fail",1.0,0.9999977388068686,False,False
+"T2","30-PM100","PM100","G3 per-job telemetry AUC gain",-0.012168738170703297,-0.032410969626513186,"bootstrap normal approx.",0.8386228177386267,False,,,"fail",1.0,0.9999977388068686,False,False
+"T3","31","PM100","P1 job-end AUC gain (h15)",0.05465197014525136,0.02958675130138319,"bootstrap normal approx.",0.00016762213976351248,True,,,"pass",0.0030171985157432246,0.0011174809317567498,True,True
+"T4","32","MIT","P1 job-end AUC gain (h15)",-0.015063921811101944,-0.07693314972459715,"bootstrap normal approx.",0.6556018152872456,False,,,"fail",1.0,0.8741357537163275,False,False
+"T5","33","MIT 1 week (1 s)","S3 AUC gain at 10 s",0.0007821077555987266,2.1494851156433903e-05,"bootstrap normal approx.",0.04538622477609622,True,,,"pass",0.4538622477609622,0.0825204086838113,False,False
+"T6","37","MIT 31 weeks (1 s)","S3 AUC gain at 10 s",-0.0004783082198160926,-0.0010666642042448215,"bootstrap normal approx.",0.9094205946067113,False,,,"fail",1.0,0.9999977388068686,False,False
+"T7","34","PM100","two-stage down-ramp gain (h15)",0.05531706724424318,-0.011086738472441937,"bootstrap normal approx.",0.08530757698794889,False,,,"fail",0.7347771557833204,0.13124242613530598,False,False
+"T8","38","MIT (1 s)","E1 early skill vs R = 0",0.46982230746016806,0.33568520358272524,"bootstrap normal approx.",4.176224255303396e-09,True,,,"pass",7.934826085076452e-08,4.176224255303396e-08,True,True
+"T9","38b","MIT (1 s)","F1 skill vs best fall-back",0.27033674439984556,0.19451961898415615,"bootstrap normal approx.",2.2462108839604866e-09,True,,,"pass",4.492421767920973e-08,4.176224255303396e-08,True,True
+"T10","40","Summit","G3 per-job telemetry AUC gain",0.027214673485637664,0.009701284493007986,"bootstrap normal approx.",0.005294214909948303,False,0.03604282620344168,0.019470414353637888,"not decidable",0.06882479382932793,0.013235537274870757,False,False
+"T11","41","Summit","P1 job-end AUC gain (h15)",0.010320273289861848,-0.0018561802629172785,"bootstrap normal approx.",0.08164190619814671,False,0.04064653617426428,0.014473978665569785,"not decidable",0.7347771557833204,0.13124242613530598,False,False
+"T12","41b","PM100","L1 job-end gain, Summit-like features",0.07213670443861231,0.03169217878300524,"bootstrap normal approx.",0.0016744434481700265,True,,,"pass",0.025116651722550398,0.005581478160566755,True,True
+"T13","42","Summit (10 s)","E1 early skill vs R = 0",0.008187191819462036,-0.07447393570816317,"bootstrap normal approx.",0.4352927060337297,False,,,"fail",1.0,0.6218467229053282,False,False
+"T14","42","Summit (10 s)","F1 skill vs best baseline",0.0685555230614503,0.003985767703677149,"bootstrap normal approx.",0.04037183758597007,False,,,"fail",0.4440902134456708,0.08074367517194014,False,False
+"T15","42b","MIT (10 s)","E1 early skill vs R = 0",0.3426229213016545,0.13717938940192684,"bootstrap normal approx.",0.003042547967180065,True,,,"pass",0.04259567154052091,0.008692994191943042,True,True
+"T16","42b","MIT (10 s)","F1 skill vs best baseline",0.3341859321577425,0.1677573684648367,"bootstrap normal approx.",0.0004785546468455415,True,,,"pass",0.007656874349528664,0.001914218587382166,True,True
+"T17","43","3 sites (14 site-months)","R1 rho(top-5 down share, job-end gain) < 0",-0.6615384615384616,,"permutation",0.0098,True,-0.6395604395604396,,"pass",0.1176,0.021777777777777778,False,True
+"T18","46","Summit sub-sites (39)","S1 rho(log nodes, F1) < 0",0.2885125853886966,,"permutation",0.9634,False,,,"fail",1.0,0.9999977388068686,False,False
+"T19","48","Summit job classes","M1 F1 of small jobs (C5, 1-45 nodes) >= 0.10",0.021480783238753576,0.011316586111631183,"bootstrap normal approx.",0.00025428996215937083,False,,,"fail",0.004322929356709304,0.0012714498107968542,False,False
+"T20","48","Summit job classes","M2 F1(C5) - median F1(random equal-size job sets) >= 0.05",-0.15227705154684634,-0.2068963413045193,"bootstrap normal approx.",0.9999977388068686,False,,,"fail",1.0,0.9999977388068686,False,False

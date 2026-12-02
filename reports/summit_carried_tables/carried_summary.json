@@ -1,0 +1,116 @@
+{
+ "created_utc": "2026-12-01 13:00:40",
+ "idle_W": {
+  "202108": 708.4427779385665,
+  "202008": 603.4461460844,
+  "202102": 713.6183113630327,
+  "202001": 582.6314865701577
+ },
+ "rule": null,
+ "calibration": [
+  {
+   "delta_W": 50,
+   "k_steps": 3,
+   "jobs": 50844,
+   "C0a_false_early": 0.14788372275981435,
+   "C0b_visible_end": 0.4242978522539533
+  },
+  {
+   "delta_W": 50,
+   "k_steps": 6,
+   "jobs": 50844,
+   "C0a_false_early": 0.10701361025883094,
+   "C0b_visible_end": 0.4242978522539533
+  },
+  {
+   "delta_W": 50,
+   "k_steps": 12,
+   "jobs": 50844,
+   "C0a_false_early": 0.0817402250019668,
+   "C0b_visible_end": 0.4242978522539533
+  },
+  {
+   "delta_W": 100,
+   "k_steps": 3,
+   "jobs": 50844,
+   "C0a_false_early": 0.1608842734639289,
+   "C0b_visible_end": 0.2610927543072929
+  },
+  {
+   "delta_W": 100,
+   "k_steps": 6,
+   "jobs": 50844,
+   "C0a_false_early": 0.121253245220675,
+   "C0b_visible_end": 0.2610927543072929
+  },
+  {
+   "delta_W": 100,
+   "k_steps": 12,
+   "jobs": 50844,
+   "C0a_false_early": 0.08404138148060734,
+   "C0b_visible_end": 0.2610927543072929
+  },
+  {
+   "delta_W": 150,
+   "k_steps": 3,
+   "jobs": 50844,
+   "C0a_false_early": 0.1931594681771694,
+   "C0b_visible_end": 0.16224136574620407
+  },
+  {
+   "delta_W": 150,
+   "k_steps": 6,
+   "jobs": 50844,
+   "C0a_false_early": 0.1465069624734482,
+   "C0b_visible_end": 0.16224136574620407
+  },
+  {
+   "delta_W": 150,
+   "k_steps": 12,
+   "jobs": 50844,
+   "C0a_false_early": 0.1016049091338211,
+   "C0b_visible_end": 0.16224136574620407
+  },
+  {
+   "delta_W": 200,
+   "k_steps": 3,
+   "jobs": 50844,
+   "C0a_false_early": 0.21573833687357408,
+   "C0b_visible_end": 0.09977578475336323
+  },
+  {
+   "delta_W": 200,
+   "k_steps": 6,
+   "jobs": 50844,
+   "C0a_false_early": 0.163696798048934,
+   "C0b_visible_end": 0.09977578475336323
+  },
+  {
+   "delta_W": 200,
+   "k_steps": 12,
+   "jobs": 50844,
+   "C0a_false_early": 0.11240264337974983,
+   "C0b_visible_end": 0.09977578475336323
+  }
+ ],
+ "checks": {
+  "reuse": {
+   "max_rel_diff_jobs_idle_vs_site": 2.904548504148251e-16,
+   "busy_rows_diff": 0,
+   "site_ac_diff_vs_nb39_W": 0.0,
+   "jobs": 235987,
+   "jobs_ending_23:59:50": 494,
+   "carried_jobs": 7691,
+   "jobs_longer_than_24h": 2,
+   "duration_h_p50": 0.09722222222222222,
+   "duration_h_p99": 9.412777777777778
+  },
+  "nb39_cut": {
+   "jobs": 235987,
+   "jobs_ending_23:59:50": 8061,
+   "duration_h_p50": 0.09555555555555556,
+   "duration_h_p99": 6.026944444444444
+  }
+ },
+ "check_passed": true
+}

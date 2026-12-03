@@ -55,3 +55,6 @@ reports/second_scale/carriers_report.md
 reports/second_scale/carrier_jobs_10s.csv
 reports/second_full/carrier_jobs_10s.csv
 reports/second_full/second_full_report.md
+
+# competitor forecasts hold the MIT-derived power series (CC BY-NC-ND): never commit
+reports/competitor_repro/preds*/

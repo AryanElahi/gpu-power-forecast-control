@@ -1,0 +1,66 @@
+{
+ "T1_hybrid_4q": {
+  "features": 81,
+  "max_heldout_error": 2.6645352591003757e-15,
+  "error_with_9_separable_features": 0.6992936905504115
+ },
+ "T2_reservoir_8q": {
+  "features_quantum": 40,
+  "classical_span": 6561,
+  "max_heldout_error": 5.589972928987663e-13
+ },
+ "T3_cost": [
+  {
+   "qubits": 2,
+   "ms_per_sample": 0.053884765520706424,
+   "state_bytes": 64
+  },
+  {
+   "qubits": 4,
+   "ms_per_sample": 0.01746418752190948,
+   "state_bytes": 256
+  },
+  {
+   "qubits": 6,
+   "ms_per_sample": 0.04199543741378875,
+   "state_bytes": 1024
+  },
+  {
+   "qubits": 8,
+   "ms_per_sample": 0.16690039046807215,
+   "state_bytes": 4096
+  },
+  {
+   "qubits": 10,
+   "ms_per_sample": 0.8161907499015797,
+   "state_bytes": 16384
+  },
+  {
+   "qubits": 12,
+   "ms_per_sample": 4.341867187577009,
+   "state_bytes": 65536
+  },
+  {
+   "qubits": 14,
+   "ms_per_sample": 20.984437498555053,
+   "state_bytes": 262144
+  },
+  {
+   "qubits": 16,
+   "ms_per_sample": 94.77922900259728,
+   "state_bytes": 1048576
+  },
+  {
+   "qubits": 18,
+   "ms_per_sample": 424.1298335036845,
+   "state_bytes": 4194304
+  }
+ ],
+ "T4_kernel_a0.1": {
+  "mean_k": 0.8548693333559612,
+  "min_k": 0.6970733012185173,
+  "max_abs_error_quadratic": 0.23320663464947067,
+  "mean_abs_error_quadratic": 0.03924465174565354,
+  "G_eigen_max_over_a2": 1.88113126133246
+ }
+}

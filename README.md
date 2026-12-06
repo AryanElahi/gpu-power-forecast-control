@@ -1,4 +1,4 @@
-# GPU Power: from Forecast to Control
+# GPU Power: from Forecast to Control 
 
 **Short-term forecasting of AI data-center GPU power, with calibrated uncertainty and a battery controller that uses it to limit grid ramps.**
 

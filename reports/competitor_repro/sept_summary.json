@@ -1,0 +1,57 @@
+{
+ "created_utc": "2026-12-06 21:41:07",
+ "dcgridbench_commit": "6df034f",
+ "task": {
+  "name": "mit-1min-15m",
+  "resolution": "1min",
+  "horizon": 15,
+  "stride": 1,
+  "train": [
+   "2021-03-04",
+   "2021-07-28"
+  ],
+  "val": [
+   "2021-07-30",
+   "2021-08-29"
+  ],
+  "test": [
+   "2021-07-30",
+   "2021-08-29"
+  ],
+  "target": "power_kw",
+  "taus": [
+   0.025,
+   0.05,
+   0.1,
+   0.25,
+   0.5,
+   0.75,
+   0.9,
+   0.95,
+   0.975
+  ]
+ },
+ "n_train": 211365,
+ "n_val": 44625,
+ "n_test": 42561,
+ "tcn_stride": 10,
+ "device": "cpu",
+ "target": "our P_kW (metered GPU power, valid minutes)",
+ "models": {
+  "persistence": {
+   "seconds": 0.2987518310546875,
+   "rows": 127683
+  },
+  "qlgbm_rel": {
+   "seconds": 182.19051694869995,
+   "rows": 127683
+  },
+  "qtcn": {
+   "seconds": 413.1928482055664,
+   "rows": 127683
+  }
+ },
+ "tcn_epochs_run": 11,
+ "tcn_best_val": 0.18233945627104153,
+ "qtcn_run": "Google Colab T4 GPU, notebook 50, 2026-12-07; stride 10, seed 0, their settings otherwise"
+}

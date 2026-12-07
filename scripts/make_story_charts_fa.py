@@ -301,7 +301,10 @@ md = int(np.searchsorted(zt["taus"], 0.5))
 their_y = pd.Series(zo["y"][:, 0], index=blk)
 their_f = pd.Series(zt["q"][:, 0, md], index=blk)
 d = pd.read_parquet(R / "classical/val_predictions.parquet", filters=[("model", "==", "lightgbm_cov"), ("h", "==", 5)])
-d["t"] = pd.to_datetime(d.minute_epoch, unit="s", utc=True)         # target minute; forecast issued 5 min earlier
+# minute_epoch = forecast ORIGIN on the New York wall clock (not UTC, not the target): convert, then add h = 5 min
+sys.path.insert(0, str(ROOT / "scripts"))
+from competitor_repro import local_to_utc_epoch  # noqa: E402
+d["t"] = pd.to_datetime(local_to_utc_epoch(d.minute_epoch.to_numpy(), "America/New_York") + 5 * 60, unit="s", utc=True)
 d = d.set_index("t").sort_index()
 our_y, our_f = d.y.resample("5min").mean(), d.yhat.resample("5min").mean()
 J = pd.concat([their_y.rename("ty"), their_f.rename("tf"), our_y.rename("oy"), our_f.rename("of")], axis=1, sort=True).dropna()
@@ -317,11 +320,10 @@ for a, yk, fk, col, ttl in [(ax[0], "oy", "of", ORANGE, fa("ما: دادهٔ و�
     a.plot(W.index, W[fk], color=col, lw=2.8, ls="--", label=fa("پیش‌بینی ۵ دقیقه جلوتر"))
     a.set_title(ttl, loc="right", fontsize=20, color=col)
     a.spines["left"].set_visible(True); a.grid(axis="y", color=GRID); a.tick_params(labelsize=18)
-ax[0].legend(loc="lower right", fontsize=18, ncol=2); ax[1].legend(loc="lower left", fontsize=18, ncol=2)
 ax[1].set_ylim(18, 50); ax[1].set_yticks([20, 30, 40, 50])
 ax[1].xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%H:%M"))
 fig.supylabel(fa("توان (کیلووات)"), fontsize=20)
-ax[1].set_xlabel(fa(f"{pn(c0.day, '{:d}')} آگوست ۲۰۲۱، ساعت UTC · میانگین ۵ دقیقه"), fontsize=18, color=SOFT)
+ax[1].set_xlabel(fa(f"خط پر مشکی = دادهٔ واقعی · خط‌چین = پیش‌بینی ۵ دقیقه جلوتر · {pn(c0.day, '{:d}')} آگوست ۲۰۲۱، ساعت UTC، میانگین ۵ دقیقه"), fontsize=17, color=SOFT)
 plt.rcParams["svg.hashsalt"] = "s17"
 save(fig, "s17_real_vs_models")
 mae = lambda a, b: float(np.mean(np.abs(a - b)))

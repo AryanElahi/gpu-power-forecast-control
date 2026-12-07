@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>چرا ادعای برتری کوانتومی نمی‌کنیم</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'ams',
+         macros: { ket: ['\\left|#1\\right\\rangle', 1], bra: ['\\left\\langle #1\\right|', 1],
+                   braket: ['\\left\\langle #1 \\middle| #2\\right\\rangle', 2],
+                   expval: ['\\left\\langle #1\\right\\rangle', 1], tr: '\\operatorname{Tr}',
+                   Var: '\\operatorname{Var}', R: '\\mathbb{R}', C: '\\mathbb{C}' } },
+  chtml: { scale: 1.0, displayAlign: 'center' },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => { document.body.setAttribute('data-math', 'done'); }) }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+@page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+body { font-family: 'B Nazanin', 'Vazirmatn', Tahoma, serif; font-size: 14.5pt; line-height: 1.85; color: #111; text-align: justify; }
+h1 { font-size: 24pt; text-align: center; margin: 0.2em 0; }
+h2 { font-size: 19pt; border-bottom: 2px solid #345; padding-bottom: 4px; margin-top: 1.4em; page-break-before: always; color: #123; }
+h2.nobreak { page-break-before: auto; }
+h3 { font-size: 16pt; margin-top: 1.1em; color: #234; }
+h4 { font-size: 14.5pt; margin-top: 0.9em; }
+html, body { margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden; }
+body { box-sizing: border-box; }
+mjx-container[display="true"] { direction: ltr; margin: 0.6em 0 !important; max-width: 100%; overflow-x: hidden; display: block; font-size: 92% !important; }
+p, li, div, table { max-width: 100%; box-sizing: border-box; }
+mjx-container { direction: ltr; }
+.ltr { direction: ltr; unicode-bidi: embed; font-family: 'Menlo', monospace; font-size: 11pt; }
+.box { border: 1px solid #889; background: #f5f7fa; padding: 8px 14px; margin: 10px 0; border-radius: 4px; page-break-inside: avoid; }
+.def { border-right: 4px solid #2b6cb0; }
+.thm { border-right: 4px solid #2f855a; }
+.res { border-right: 4px solid #c05621; }
+.warn { border-right: 4px solid #c53030; background: #fff6f6; }
+.label { font-weight: bold; }
+table { border-collapse: collapse; margin: 10px auto; font-size: 12pt; page-break-inside: avoid; direction: rtl; }
+th, td { border: 1px solid #889; padding: 3px 8px; text-align: center; }
+th { background: #e8edf3; }
+td.l { direction: ltr; font-family: 'Menlo', monospace; font-size: 10.5pt; }
+.cover { text-align: center; page-break-after: always; padding-top: 40mm; }
+.cover p { text-align: center; }
+.toc li { margin: 2px 0; }
+.small { font-size: 12pt; color: #333; }
+.fig { text-align: center; margin: 10px 0; page-break-inside: avoid; }
+code { direction: ltr; unicode-bidi: embed; font-family: 'Menlo', monospace; font-size: 10.5pt; background: #f0f0f0; padding: 0 3px; }
+h2.first{page-break-before:auto} td.ltr{direction:ltr;text-align:left;font-size:9.5pt;overflow-wrap:anywhere;word-break:break-all} table{font-size:12.5pt;width:100%;table-layout:fixed} h3{text-align:right} h1,h2,h3{text-align-last:right}</style>
+</head>
+<body>
+<h1>چرا ادعای برتری کوانتومی نمی‌کنیم</h1>
+<p style="text-align:center">پروژهٔ پیش‌بینی توان GPU در دیتاسنتر MIT Supercloud · نسخهٔ مستقل برای ارائه به استاد · ۵ دسامبر ۲۰۲۶</p>
+
+<div class="box warn"><span class="label">خلاصه.</span> سه مدل کوانتومی پروژه (شبکهٔ هیبریدی ۴ کیوبیتی، مخزن کوانتومی ۸ کیوبیتی، کرنل کوانتومی ۴ و ۸ کیوبیتی) را بررسی می‌کنیم. ثابت می‌کنیم (۱) هر سه به‌طور دقیق و با هزینهٔ ناچیز روی لپ‌تاپ شبیه‌سازی می‌شوند، و (۲) خروجی شبکهٔ هیبریدی و مخزن، ترکیب خطی تعداد ثابتی ویژگی کاملاً کلاسیک است؛ یعنی هر تابعی که مدل کوانتومی می‌سازد، یک مدل کلاسیک هم‌شکل هم می‌سازد. (۳) روی ماه تست هم مدل‌های کوانتومی با کنترل‌های کلاسیک هم‌اندازه تفاوت معنادار ندارند. در بخش ۸ دقیق می‌گوییم چه چیزی ثابت <b>نشده</b> است.</div>
+
+<p>در این متن برای هر نماد سه چیز گفته می‌شود: <b>معنی</b>، <b>مقدار</b> در پروژه و <b>منبع</b> (فایل کد یا گزارشی که عدد از آن آمده). مسیرها نسبت به ریشهٔ مخزن کد پروژه‌اند.</p>
+
+<!-- ================================================================ -->
+<h2 class="first">۱. داده و نمادهای پایه</h2>
+<table>
+<tr><th>نماد</th><th>معنی</th><th>مقدار در پروژه</th><th>منبع</th></tr>
+<tr><td>\(P(t)\)</td><td>توان کل GPUهای کلاستر در دقیقهٔ \(t\) (کیلووات)؛ مجموع توان اندازه‌گیری‌شدهٔ همهٔ GPUها، میانگین یک‌دقیقه‌ای</td><td>میانگین آموزش ۲۶٫۳ kW، بیشینه ۴۹٫۶ kW</td><td class="ltr">data/processed/model_dataset.parquet (ستون P_kW)، model_dataset_meta.json → train_stats</td></tr>
+<tr><td>\(t\)</td><td>مبدأ پیش‌بینی: آخرین دقیقه‌ای که مدل می‌بیند</td><td>دقیقه‌های سری مارس تا سپتامبر ۲۰۲۱</td><td class="ltr">model_dataset_meta.json</td></tr>
+<tr><td>\(h\)</td><td>افق پیش‌بینی (چند دقیقه جلوتر)</td><td>\(h\in\{1,5,15\}\)</td><td class="ltr">src/models/rnn.py: HORIZONS</td></tr>
+<tr><td>پنجره</td><td>تعداد دقیقه‌های گذشته که مدل می‌بیند</td><td>۶۰</td><td class="ltr">src/models/rnn.py: INPUT_LEN</td></tr>
+<tr><td>\(s\)</td><td>انحراف معیار تغییر یک‌دقیقه‌ای توان، \(P(t)-P(t-1)\)، روی دقیقه‌های معتبر بخش آموزش؛ واحد مقیاس همهٔ ورودی‌ها و هدف‌ها</td><td>\(s=0.434\) kW</td><td class="ltr">src/models/rnn.py (std_dP_train)؛ مقدار از model_dataset.parquet</td></tr>
+<tr><td>بخش‌ها</td><td>تقسیم زمانی ۷۰/۱۵/۱۵ روی اندیس دقیقه</td><td>آموزش تا ۲۹ ژوئیه ۲۰۲۱ ۱۶:۴۸، اعتبارسنجی تا ۳۰ اوت ۰۸:۲۴، تست از آن به بعد (ساعت نیویورک)</td><td class="ltr">model_dataset_meta.json → split</td></tr>
+<tr><td>ماندگاری</td><td>روش سادهٔ مرجع: \(\hat P(t+h)=P(t)\)</td><td>—</td><td class="ltr">reports/week6/benchmark_test_all.csv (مدل persistence)</td></tr>
+<tr><td>مهارت</td><td>\(\text{skill}=1-\dfrac{\text{MAE}_{\text{model}}}{\text{MAE}_{\text{persistence}}}\)؛ مثبت یعنی بهتر از ماندگاری</td><td>به درصد گزارش می‌شود</td><td class="ltr">reports/week6/benchmark_test_all.csv (ستون skill_MAE)</td></tr>
+</table>
+
+<!-- ================================================================ -->
+<h2>۲. ابزار ریاضی کوانتومی که لازم داریم</h2>
+<table>
+<tr><th>نماد</th><th>معنی</th></tr>
+<tr><td>\(n\)</td><td>تعداد کیوبیت‌ها</td></tr>
+<tr><td>\(\ket{0}^{\otimes n}\)</td><td>حالت اولیهٔ همهٔ کیوبیت‌ها (همه صفر)</td></tr>
+<tr><td>\(\ket\psi\)</td><td>بردار حالت: \(2^n\) عدد مختلط \(\psi_b\) با \(\sum_b|\psi_b|^2=1\)</td></tr>
+<tr><td>\(\rho\)</td><td>ماتریس چگالی \(\ket\psi\bra\psi\)، اندازهٔ \(2^n\times2^n\)</td></tr>
+<tr><td>\(X,Y,Z\)</td><td>ماتریس‌های پائولی \(2\times2\)؛ \(I\) ماتریس همانی</td></tr>
+<tr><td>\(Z_i\)</td><td>پائولی \(Z\) روی کیوبیت \(i\) و همانی روی بقیه؛ این همان «اندازه‌گیری کیوبیت \(i\)» است</td></tr>
+<tr><td>\(P\)</td><td>رشتهٔ پائولی: حاصل‌ضرب تانسوری \(P_1\otimes\cdots\otimes P_n\) با \(P_j\in\{I,X,Y,Z\}\)؛ \(4^n\) رشته وجود دارد</td></tr>
+<tr><td>\(\expval{O}=\tr(O\rho)\)</td><td>مقدار انتظاری مشاهده‌پذیر \(O\)؛ برای \(O=Z_i\) عددی بین \(-1\) و \(+1\)</td></tr>
+<tr><td>\(\vec r_j=(r_x,r_y,r_z)\)</td><td>بردار بلوخ کیوبیت \(j\): \(\rho_j=\tfrac12(I+r_xX+r_yY+r_zZ)\) و \(r_k=\tr(\sigma_k\rho_j)\)</td></tr>
+<tr><td>\(R_X(\alpha),R_Y(\alpha),R_Z(\alpha)\)</td><td>دوران به اندازهٔ \(\alpha\) حول محور \(x\)، \(y\) یا \(z\): \(R_X(\alpha)=e^{-i\alpha X/2}=\cos\tfrac\alpha2I-i\sin\tfrac\alpha2X\)</td></tr>
+<tr><td>\(\mathrm{Rot}(\phi,\theta,\omega)\)</td><td>دوران عمومی یک کیوبیت: \(R_Z(\omega)R_Y(\theta)R_Z(\phi)\) (تعریف PennyLane)</td></tr>
+<tr><td>CNOT، CZ</td><td>گیت‌های دوکیوبیتی که درهم‌تنیدگی می‌سازند</td></tr>
+<tr><td>\(\mathrm{IsingZZ}(\varphi)\)</td><td>\(e^{-i\varphi Z_aZ_b/2}\) روی دو کیوبیت \(a,b\)</td></tr>
+<tr><td>\(H\)</td><td>گیت هادامارد</td></tr>
+</table>
+<p>پس از رمزگذاری \(R_X(\alpha)\ket0\)، بردار بلوخ \((0,-\sin\alpha,\cos\alpha)\) است؛ پس از \(R_Y(\beta)\ket0\)، بردار بلوخ \((\sin\beta,0,\cos\beta)\). این دو رابطه کل استدلال بخش ۵ را می‌سازند.</p>
+
+<!-- ================================================================ -->
+<h2>۳. سه مدل کوانتومی پروژه، با همهٔ پارامترها</h2>
+
+<h3>۳.۱ شبکهٔ هیبریدی</h3>
+<p>نام در گزارش‌ها: <span class="ltr">hqnn_noreup_q4_l2</span> (درهم‌تنیده) و <span class="ltr">hqnn_noent_noreup_q4_l2</span> (بدون درهم‌تنیدگی).</p>
+<p>کد: <span class="ltr">src/models/quantum.py</span> (کلاس‌های <span class="ltr">HybridForecaster</span> و <span class="ltr">QuantumBlock</span>). مسیر محاسبه (\(U(w)\) = مدار کوانتومی با وزن‌های \(w\)):</p>
+\[
+x\ \xrightarrow{\ W_e,\,b_e\ }\ z\ \xrightarrow{\ a\odot\tanh\ }\ \alpha\ \xrightarrow{\ U(w)\ }\ m\ \xrightarrow{\ W_d,\,b_d\ }\ \hat y
+\]
+<table>
+<tr><th>نماد</th><th>معنی</th><th>مقدار / اندازه</th><th>منبع</th></tr>
+<tr><td>\(x\)</td><td>ورودی: \(x_k=\big(P(t-k)-P(t)\big)/s\) برای \(k=0,\dots,59\)</td><td>\(x\in\R^{60}\)</td><td class="ltr">rnn.py (scaling "local")</td></tr>
+<tr><td>\(W_e,\ b_e\)</td><td>لایهٔ خطی رمزگذار: \(z=W_ex+b_e\)</td><td>\(4\times60\) و \(4\)؛ ۲۴۴ پارامتر، آموزش‌پذیر</td><td class="ltr">HybridForecaster.encoder</td></tr>
+<tr><td>\(a_i\)</td><td>مقیاس زاویهٔ کیوبیت \(i\)</td><td>مقدار اولیه \(\pi/2\)، آموزش‌پذیر؛ ۴ پارامتر</td><td class="ltr">input_scale_init = π/2</td></tr>
+<tr><td>\(\alpha_i\)</td><td>زاویهٔ رمزگذاری: \(\alpha_i=a_i\tanh(z_i)\in(-a_i,a_i)\)</td><td>۴ زاویه</td><td class="ltr">HybridForecaster.angles</td></tr>
+<tr><td>\(n\)</td><td>تعداد کیوبیت</td><td>۴</td><td class="ltr">n_qubits=4</td></tr>
+<tr><td>\(L\)</td><td>تعداد لایه‌های مدار</td><td>۲</td><td class="ltr">n_layers=2</td></tr>
+<tr><td>رمزگذاری</td><td>\(\bigotimes_iR_X(\alpha_i)\) (AngleEmbedding)؛ در مدل نهایی فقط یک بار، پیش از لایهٔ اول (noreup)</td><td>—</td><td class="ltr">QuantumBlock: reupload=False</td></tr>
+<tr><td>\(w_{l,i}=(\phi,\theta,\omega)\)</td><td>سه زاویهٔ گیت Rot روی کیوبیت \(i\) در لایهٔ \(l\)</td><td>\(3nL=24\) پارامتر؛ مقدار اولیه \(U(-\pi,\pi)\)</td><td class="ltr">QuantumBlock.weights؛ circuit_param_count</td></tr>
+<tr><td>\(C_l\)</td><td>حلقهٔ CNOT لایهٔ \(l\): \(\mathrm{CNOT}(i,(i+r_l)\bmod n)\) برای همهٔ \(i\)</td><td>\(r_l=(l\bmod(n-1))+1\): \(r=1\) و \(r=2\)</td><td class="ltr">ring_range</td></tr>
+<tr><td>\(m_i\)</td><td>خروجی مدار: \(m_i=\expval{Z_i}\in[-1,1]\)</td><td>۴ عدد</td><td class="ltr">qml.expval(PauliZ(i))</td></tr>
+<tr><td>\(W_d,\ b_d\)</td><td>رمزگشای خطی: \(\hat y=W_dm+b_d\)</td><td>\(3\times4\) و \(3\)؛ ۱۵ پارامتر</td><td class="ltr">HybridForecaster.decoder</td></tr>
+<tr><td>\(\hat y_h\)</td><td>پیش‌بینی تغییر مقیاس‌شده؛ \(\hat P(t+h)=P(t)+s\,\hat y_h\)</td><td>۳ خروجی (\(h=1,5,15\))</td><td class="ltr">rnn.py</td></tr>
+<tr><td>جمع</td><td>\(244+4+24+15\)</td><td><b>۲۸۷</b> پارامتر، فقط ۲۴ تا کوانتومی</td><td class="ltr">reports/week5/qnn_val_summary.csv (n_params)</td></tr>
+</table>
+<p>نسخهٔ «noent» همان مدار بدون CNOT است (entangle=False). <b>کنترل‌های کلاسیک هم‌اندازه</b> فقط بخش وسط را عوض می‌کنند:</p>
+<ul>
+<li><b>MLP</b>: \(4\to k\to4\) با \(\tanh\)؛ \(k\) طوری انتخاب می‌شود که \(k(2n+1)+n\) به ۲۴ نزدیک‌ترین باشد: \(k=2\) و ۲۲ پارامتر، کل ۲۸۵ (<span class="ltr">matched_hidden</span>).</li>
+<li><b>گلوگاه</b>: بدون هیچ پارامتر میانی، \(m_i=\cos\alpha_i\)، که دقیقاً خروجی مدار بدون گیت آموزش‌پذیر است؛ کل ۲۶۳ پارامتر (<span class="ltr">CosBlock</span>).</li>
+</ul>
+<p>آموزش: زیان MSE روی سه افق، بهینه‌ساز Adam، توقف زودهنگام روی MAE اعتبارسنجی؛ شبیه‌سازی دقیق بردار حالت (بدون شات و نویز)؛ ۳ seed.</p>
+
+<h3>۳.۲ مخزن کوانتومی</h3>
+<p>نام در گزارش‌ها: <span class="ltr">qrc_q8_d4</span>.</p>
+<p>کد: <span class="ltr">src/models/qrc.py</span>. فقط لایهٔ خوانش آموزش می‌بیند؛ مدار ثابت و تصادفی است.</p>
+<table>
+<tr><th>نماد</th><th>معنی</th><th>مقدار</th><th>منبع</th></tr>
+<tr><td>\(n\)</td><td>تعداد کیوبیت</td><td>۸</td><td class="ltr">reports/week5/qrc_val.json: n_qubits</td></tr>
+<tr><td>\(\Delta P(t)\)</td><td>تغییر یک‌دقیقه‌ای \(P(t)-P(t-1)\)؛ صفر اگر یکی از دو سر نامعتبر باشد</td><td>—</td><td class="ltr">minute_inputs</td></tr>
+<tr><td>\(u(t)\)</td><td>ورودی هر دقیقه: \(u(t)=\tanh\big([\Delta P(t),\dots,\Delta P(t-7)]/s\big)\)</td><td>\(u\in(-1,1)^8\)</td><td class="ltr">minute_inputs</td></tr>
+<tr><td>\(a\)</td><td>مقیاس رمزگذاری؛ زاویهٔ کیوبیت \(j\) برابر \(a\,u_j\)</td><td>از شبکهٔ \(\{\pi/32,\dots,\pi\}\) روی اعتبارسنجی انتخاب شد: \(a=\pi/32\approx0.098\)</td><td class="ltr">qrc_val.json: best_scale</td></tr>
+<tr><td>رمزگذاری</td><td>\(\bigotimes_jR_Y(a\,u_j)\)، فقط یک بار</td><td>—</td><td class="ltr">quantum_features</td></tr>
+<tr><td>\(D\)</td><td>عمق مدار تصادفی</td><td>۴ لایه</td><td class="ltr">qrc_val.json: depth</td></tr>
+<tr><td>\(\vartheta_{d,j}\)</td><td>زاویه‌های Rot لایهٔ \(d\) روی کیوبیت \(j\)؛ <b>ثابت</b>، آموزش داده نمی‌شوند</td><td>\(U(-\pi,\pi)\) با seed معین</td><td class="ltr">circuit_angles</td></tr>
+<tr><td>CZ آجری</td><td>CZ روی زوج‌های همسایهٔ زوج، سپس فرد، به تناوب</td><td>—</td><td class="ltr">quantum_features</td></tr>
+<tr><td>\(V\)</td><td>کل یکانی ثابت بعد از رمزگذاری (همهٔ Rot و CZها)</td><td>—</td><td>—</td></tr>
+<tr><td>\(\phi(u)\)</td><td>ویژگی‌ها: \(\expval{X_j},\expval{Y_j},\expval{Z_j},\expval{Z_jZ_{j+1}},\expval{X_jX_{j+1}}\)</td><td>\(5n=40\) ویژگی</td><td class="ltr">n_features</td></tr>
+<tr><td>\(\lambda\)</td><td>ضریب حافظهٔ نمایی: \(F_\lambda(t)=\sum_{k=0}^{59}\lambda^k\phi(t-k)/\sum_k\lambda^k\)</td><td>\(\lambda\in\{0,0.5,0.8,0.95\}\) ← \(4\times40=160\) ویژگی</td><td class="ltr">LAMBDAS</td></tr>
+<tr><td>\(\lambda_r\)</td><td>جریمهٔ رگرسیون ستیغی خوانش: \(\lambda_r=r\cdot n_{\text{train}}\)</td><td>\(r\) روی ۱۷ نقطهٔ لگاریتمی \(10^{-7}\) تا \(10\)</td><td class="ltr">RIDGE_GRID</td></tr>
+<tr><td>پارامترها</td><td>وزن‌های خوانش: \(3\times(160+1)\)</td><td><b>۴۸۳</b></td><td class="ltr">qrc_val_summary.csv (n_params)</td></tr>
+</table>
+<p><b>کنترل ویژگی تصادفی کلاسیک (rf)</b> با همان ۴۰ ویژگی: \(\cos(a\,Wu+b)\) با \(W_{ij}\sim\mathcal N(0,1/n)\) و \(b\sim U(0,2\pi)\)؛ همان تجمیع و همان خوانش.</p>
+
+<h3>۳.۳ کرنل کوانتومی</h3>
+<p>نام در گزارش‌ها: <span class="ltr">qk</span>.</p>
+<p>کد: <span class="ltr">src/models/qkernel.py</span>. فقط روی اعتبارسنجی اجرا شد، چون از کنترل کلاسیک بهتر نبود.</p>
+<table>
+<tr><th>نماد</th><th>معنی</th><th>مقدار</th><th>منبع</th></tr>
+<tr><td>\(z\)</td><td>ورودی: پنجرهٔ ۵۹ بعدی \(x_k,\ k=1..59\)، با PCA (برازش فقط روی آموزش) به \(n\) مؤلفه کاهش و با انحراف معیار آموزش سفید شده</td><td>\(z\in\R^n\)، \(n=4\) یا \(8\)</td><td class="ltr">qkernel.py: windows + PCA</td></tr>
+<tr><td>\(a\)</td><td>پهنای باند (مقیاس زاویه)</td><td>شبکهٔ \(\{0.01,0.03,0.1,0.3,1\}\)؛ بهترین‌ها \(0.1\) یا \(0.03\)</td><td class="ltr">SCALES؛ reports/week6/qkernel_best_val.csv</td></tr>
+<tr><td>نگاشت IQP</td><td>\(\ket{\psi(z)}=\big[U_{ZZ}(z)\bigotimes_iR_Z(2az_i)H\big]^{L}\ket0^{\otimes n}\)، \(U_{ZZ}=\prod_{\text{حلقه}}\mathrm{IsingZZ}(2a^2z_iz_j)\)</td><td>\(L=2\)</td><td class="ltr">N_LAYERS = 2</td></tr>
+<tr><td>\(k_Q(z,z')\)</td><td>کرنل وفاداری \(|\braket{\psi(z)}{\psi(z')}|^2\in[0,1]\)</td><td>—</td><td class="ltr">qkernel.py</td></tr>
+<tr><td>\(N\)</td><td>تعداد نمونهٔ آموزش کرنل</td><td>بزرگ‌ترین اجرا ۴۹۱۱</td><td class="ltr">qkernel_best_val.csv (n_train)</td></tr>
+<tr><td>کنترل</td><td>کرنل گاوسی \(e^{-\gamma\|z-z'\|^2}\) با \(\gamma=a^2/2\)</td><td>همان شبکهٔ \(a\)</td><td class="ltr">kind "rbf"</td></tr>
+</table>
+
+<!-- ================================================================ -->
+<h2>۴. سه معنای «برتری کوانتومی»</h2>
+<ol>
+<li><b>محاسباتی:</b> رایانهٔ کوانتومی همان خروجی را با رشد هزینهٔ کمتر از هر الگوریتم کلاسیک می‌دهد، وقتی اندازهٔ مسئله بزرگ می‌شود.</li>
+<li><b>بیانی:</b> مدل کوانتومی تابعی می‌سازد که مدل کلاسیک هم‌اندازه نمی‌تواند.</li>
+<li><b>تجربی:</b> روی دادهٔ تست بسته، مدل کوانتومی خطای کمتری از بهترین مدل کلاسیک دارد.</li>
+</ol>
+<p>بخش ۵ نشان می‌دهد (۱) و (۲) برای مدل‌های ما ممکن نیستند؛ بخش ۷ نشان می‌دهد (۳) دیده نشد.</p>
+
+<!-- ================================================================ -->
+<h2>۵. اثبات‌ها</h2>
+
+<h3>۵.۱ هزینهٔ دقیق شبیه‌سازی کلاسیک</h3>
+<div class="box thm"><span class="label">قضیهٔ ۱.</span> مداری با \(n\) کیوبیت و \(g\) گیت یک‌ یا دوکیوبیتی را می‌توان با حافظهٔ \(16\cdot2^n\) بایت و زمان \(O(g\,2^n)\) <b>دقیق</b> (بدون تقریب) شبیه‌سازی کرد؛ هر \(\expval P\) برای یک رشتهٔ پائولی \(P\) نیز \(O(2^n)\) عمل می‌خواهد.</div>
+<p><span class="label">نمادها.</span> \(g\): تعداد گیت‌های مدار (در مدل هیبریدی ۴ گیت رمزگذاری + ۸ گیت Rot + ۸ CNOT = ۲۰). ۱۶ بایت: اندازهٔ یک عدد مختلط با دقت مضاعف.</p>
+<p><span class="label">اثبات.</span> حالت با \(2^n\) دامنهٔ مختلط ذخیره می‌شود. آن را به آرایه‌ای با \(n\) اندیس دوتایی تغییر شکل می‌دهیم. گیت یک‌کیوبیتی \(G\) روی کیوبیت \(q\) یعنی \(\psi'_{\dots b_q\dots}=\sum_{c\in\{0,1\}}G_{b_qc}\,\psi_{\dots c\dots}\): هر مؤلفه با ۲ ضرب ساخته می‌شود، پس \(O(2^n)\). گیت دوکیوبیتی یک ماتریس \(4\times4\) روی دو اندیس است، باز \(O(2^n)\)؛ CNOT و CZ حتی ضربی نمی‌خواهند (جایگشت یا تغییر علامت). برای \(\expval P\)، \(P\ket\psi\) با \(n\) گیت یک‌کیوبیتی و سپس ضرب داخلی با \(2^n\) جمله حساب می‌شود. ∎</p>
+<p>زمان اندازه‌گیری‌شده برای یک گذر مدار دولایهٔ شبکهٔ هیبریدی روی لپ‌تاپ (Mac M1، فقط numpy):</p>
+<table>
+<tr><th>کیوبیت</th><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td><td>12</td><td>14</td><td>16</td><td>18</td></tr>
+<tr><th>میلی‌ثانیه برای هر نمونه</th><td>0.05</td><td>0.02</td><td>0.04</td><td>0.17</td><td>0.82</td><td>4.3</td><td>21</td><td>95</td><td>424</td></tr>
+<tr><th>حافظهٔ حالت</th><td>64 B</td><td>256 B</td><td>1 KB</td><td>4 KB</td><td>16 KB</td><td>64 KB</td><td>256 KB</td><td>1 MB</td><td>4 MB</td></tr>
+</table>
+<p class="small">منبع: <span class="ltr">reports/quantum_containment/checks.json</span> (بخش T3)، اسکریپت <span class="ltr">scripts/verify_quantum_containment.py</span>؛ تا ۱۲ کیوبیت میانگین روی ۶۴ نمونه، بالاتر روی ۲ نمونه.</p>
+<div class="box res"><span class="label">نتیجهٔ ۱.</span> برتری محاسباتی یک گزارهٔ <b>مجانبی</b> است: باید با بزرگ شدن \(n\) هزینهٔ کلاسیک سریع‌تر از کوانتومی رشد کند. در پروژه \(n\le8\) ثابت است و هزینهٔ کلاسیک یک عدد ثابت کوچک است (کمتر از ۰٫۲ میلی‌ثانیه و ۴ کیلوبایت). پس برتری محاسباتی در این مسئله حتی تعریف‌پذیر نیست.</div>
+
+<h3>۵.۲ بسط پائولی</h3>
+<div class="box thm"><span class="label">لم ۲.</span> برای هر یکانی \(W\) روی \(n\) کیوبیت، مشاهده‌پذیر تبدیل‌شدهٔ \(O'=W^\dagger Z_iW\) را می‌توان به‌طور یکتا نوشت
+\[
+O'=\sum_{P}c_P\,P,\qquad c_P=2^{-n}\tr(P\,O')\in\R,\qquad \sum_P c_P^2=1 .
+\]</div>
+<p><span class="label">نمادها.</span> \(W\): کل بخش آموزش‌پذیر مدار (همهٔ Rotها و CNOTهای هر دو لایه)، که به وزن‌های \(w\) بستگی دارد. \(c_P\): «ضریب» رشتهٔ پائولی \(P\)؛ تابع \(w\) است ولی به داده بستگی ندارد. جمع روی همهٔ \(4^n\) رشته است.</p>
+<p><span class="label">اثبات.</span> رشته‌های پائولی پایهٔ متعامدی برای ماتریس‌های \(2^n\times2^n\) هستند: \(\tr(PQ)=2^n\) اگر \(P=Q\) و صفر در غیر این صورت. پس ضریب هر \(P\) برابر \(2^{-n}\tr(PO')\) است. \(P\) و \(O'\) هرمیتی‌اند، پس این رد حقیقی است. از \(O'^2=W^\dagger Z_i^2W=I\) داریم \(\tr(O'^2)=2^n\)، و از تعامد \(\tr(O'^2)=2^n\sum_Pc_P^2\). ∎</p>
+
+<h3>۵.۳ قضیهٔ اصلی: خروجی مدل کوانتومی ترکیب خطی ویژگی‌های کلاسیک است</h3>
+<div class="box thm"><span class="label">قضیهٔ ۳ (شمول).</span> در شبکهٔ هیبریدی (رمزگذاری \(\bigotimes_jR_X(\alpha_j)\) فقط یک بار، سپس هر یکانی \(W(w)\)، سپس اندازه‌گیری \(Z_i\))، برای <b>هر</b> مقدار وزن‌ها:
+\[
+m_i(\alpha)=\sum_{P}c^{(i)}_P(w)\prod_{j=1}^{n}g_{P_j}(\alpha_j),\qquad g_I=1,\ \ g_X=0,\ \ g_Y=-\sin,\ \ g_Z=\cos .
+\]
+یعنی \(m(\alpha)=C(w)\,\varphi(\alpha)\)، که \(\varphi(\alpha)\in\R^{3^n}\) بردار همهٔ حاصل‌ضرب‌های \(\prod_j\{1,\cos\alpha_j,\sin\alpha_j\}\) است و \(C(w)\) یک ماتریس \(n\times3^n\).</div>
+<p><span class="label">نمادها.</span> \(g_{P_j}\): مقدار انتظاری پائولی \(P_j\) روی کیوبیت \(j\) پس از رمزگذاری؛ از بردار بلوخ \((0,-\sin\alpha_j,\cos\alpha_j)\) می‌آید. \(\varphi(\alpha)\): بردار ویژگی‌ها؛ <b>هیچ پارامتر آموزش‌پذیری ندارد</b> و فقط از زاویه‌ها با cos و sin ساخته می‌شود. \(C(w)\): ماتریس ضرایب؛ همهٔ اثر مدار کوانتومی در آن است. برای \(n=4\): \(3^4=81\) ویژگی.</p>
+<p><span class="label">اثبات.</span> پس از رمزگذاری، حالت حاصل‌ضربی است: \(\rho(\alpha)=\bigotimes_j\rho_j\) با \(\rho_j=\tfrac12\big(I+\vec r_j\cdot\vec\sigma\big)\) و \(\vec r_j=(0,-\sin\alpha_j,\cos\alpha_j)\). خروجی \(m_i=\tr\big(Z_iW\rho W^\dagger\big)=\tr(O'\rho)\). با لم ۲ و خطی بودن رد:
+\[
+m_i=\sum_Pc_P\,\tr\Big(\bigotimes_jP_j\ \bigotimes_j\rho_j\Big)=\sum_Pc_P\prod_j\tr(P_j\rho_j).
+\]
+و \(\tr(I\rho_j)=1\)، \(\tr(X\rho_j)=r_x=0\)، \(\tr(Y\rho_j)=r_y=-\sin\alpha_j\)، \(\tr(Z\rho_j)=r_z=\cos\alpha_j\). ∎</p>
+
+<div class="box thm"><span class="label">نتیجهٔ ۴ (مدل هیبریدی حالت خاص یک شبکهٔ کلاسیک است).</span> کل مدل هیبریدی برابر است با
+\[
+\hat y=W_d\,C(w)\,\varphi\big(a\odot\tanh(W_ex+b_e)\big)+b_d .
+\]
+شبکهٔ کاملاً کلاسیک «همان رمزگذار + لایهٔ ثابت ۸۱ ویژگی cos/sin + نگاشت خطی آزاد \(A\in\R^{3\times81}\)» <b>هر</b> تابعی را که مدل هیبریدی می‌سازد، می‌سازد: کافی است \(A=W_dC(w)\). عکس آن درست نیست: \(C(w)\) فقط با ۲۴ زاویه تعیین می‌شود و طبق لم ۲ هر سطرش نرم یک دارد، ولی \(A\) ۲۴۳ پارامتر آزاد دارد.</div>
+<p>پس لایهٔ کوانتومی ما از نظر توان بیان «یک شبکهٔ کلاسیک با قید اضافه» است. قید اضافه نمی‌تواند تابع تازه‌ای بسازد؛ حداکثر مثل منظم‌سازی عمل می‌کند. درهم‌تنیدگی (CNOTها) جمله‌های حاصل‌ضربی بین زاویه‌های مختلف می‌سازد (مثلاً \(\cos\alpha_0\cos\alpha_2\))، ولی همهٔ آن‌ها داخل همان ۸۱ ویژگی‌اند.</p>
+
+<div class="box thm"><span class="label">نتیجهٔ ۵ (مخزن).</span> در مخزن ۸ کیوبیتی، رمزگذاری \(R_Y(a\,u_j)\) بردار بلوخ \((\sin au_j,0,\cos au_j)\) می‌دهد. با همان استدلال قضیهٔ ۳ (این بار \(g_X=\sin\)، \(g_Y=0\)، \(g_Z=\cos\)) هر یک از ۴۰ ویژگی ترکیب خطی \(3^8=6561\) ویژگی کلاسیک \(\prod_j\{1,\cos au_j,\sin au_j\}\) است. حافظهٔ نمایی \(F_\lambda\) و رگرسیون ستیغی هر دو خطی‌اند؛ پس کل پیش‌بینی‌گر مخزن یک مدل خطی روی ویژگی‌های کلاسیک ثابت است. این نتیجه برای <b>هر</b> \(a\) و هر زاویهٔ تصادفی \(\vartheta\) برقرار است.</div>
+
+<h3>۵.۴ کرنل کوانتومی</h3>
+<p>نگاشت IQP جمله‌های \(z_iz_j\) دارد، پس چندجمله‌ای مثلثاتی ساده‌ای از \(z\) نیست. اما طبق قضیهٔ ۱ هر درایهٔ \(k_Q(z,z')\) با دو بردار حالت \(2^8=256\)تایی دقیق حساب می‌شود؛ ماتریس گرم برای \(N=4911\) نمونه حدود \(N^2/2\approx1.2\times10^7\) ضرب داخلی ۲۵۶ بعدی است: چند ثانیه روی لپ‌تاپ.</p>
+<div class="box thm"><span class="label">گزارهٔ ۶ (کرنل در پهنای باند کوچک).</span> برای حالت هموار \(\ket{\psi(z)}\) و جابه‌جایی کوچک \(\delta=z'-z\):
+\[
+k_Q(z,z+\delta)=1-\delta^{T}G(z)\,\delta+O(\|\delta\|^3),
+\]
+\[
+G_{ij}=\mathrm{Re}\Big(\braket{\partial_i\psi}{\partial_j\psi}-\braket{\partial_i\psi}{\psi}\braket{\psi}{\partial_j\psi}\Big).
+\]</div>
+<p><span class="label">نمادها.</span> \(\partial_i\psi\): مشتق بردار حالت نسبت به \(z_i\). \(G(z)\): متریک فوبینی–استادی (یک‌چهارم اطلاعات فیشر کوانتومی)، یک ماتریس \(n\times n\) مثبت نیمه‌معین. چون هر \(z_i\) در زاویه‌ها با ضریب \(a\) (در \(R_Z(2az_i)\)) یا \(a^2z_j\) (در IsingZZ) ظاهر می‌شود، \(G=O(a^2)\).</p>
+<p><span class="label">اثبات.</span> با بسط تیلور، \(\braket{\psi}{\psi(z+\delta)}=1+\delta_iA_i+\tfrac12\delta_i\delta_jB_{ij}+O(\delta^3)\) با \(A_i=\braket{\psi}{\partial_i\psi}\) و \(B_{ij}=\braket{\psi}{\partial_i\partial_j\psi}\) (جمع روی اندیس‌های تکراری). از مشتق \(\braket\psi\psi=1\): \(\mathrm{Re}A_i=0\)؛ از مشتق دوم: \(\mathrm{Re}B_{ij}=-\mathrm{Re}\braket{\partial_i\psi}{\partial_j\psi}\). حال \(|1+u|^2=1+2\mathrm{Re}\,u+|u|^2\) با \(u=\delta_iA_i+\tfrac12\delta_i\delta_jB_{ij}\): جملهٔ مرتبهٔ اول \(2\mathrm{Re}(\delta_iA_i)=0\) است و جمله‌های مرتبهٔ دوم \(\delta_i\delta_j\big(\mathrm{Re}B_{ij}+\mathrm{Re}(A_i\overline{A_j})\big)=-\delta^TG\delta\). ∎</p>
+<div class="box res"><span class="label">دوراهی کرنل.</span> اگر \(a\) بزرگ باشد، کرنل «متمرکز» می‌شود: همهٔ درایه‌های خارج قطر به یک عدد کوچک میل می‌کنند (برای ۸ کیوبیت در \(a=1\)، میانگین ۰٫۰۴۹؛ <span class="ltr">reports/week6/qkernel_concentration_val.csv</span>) و برای تشخیصشان شات بسیار زیادی لازم است (Thanasilp و همکاران ۲۰۲۴). اگر \(a\) کوچک باشد، طبق گزارهٔ ۶ کرنل به یک کرنل هموار درجه‌دوم کلاسیک نزدیک می‌شود. در دادهٔ ما بهترین نقطه رژیم دوم بود (\(a=0.1\) یا \(0.03\)) و کرنل گاوسی کلاسیک در اعتبارسنجی بهتر بود. توجه: گزارهٔ ۶ یک <b>تقریب</b> است، نه برابری (بخش ۶، بررسی T4).</div>
+
+<h3>۵.۵ هزینهٔ آماری روی سخت‌افزار واقعی</h3>
+<div class="box thm"><span class="label">قضیهٔ ۷ (هوفدینگ).</span> اگر \(\expval O\) (مقادیر ویژهٔ \(\pm1\)) از میانگین \(N\) شات برآورد شود، برای خطای حداکثر \(\varepsilon\) با احتمال دست‌کم \(1-\eta\) کافی است
+\[
+N\ \ge\ \frac{2\ln(2/\eta)}{\varepsilon^2}.
+\]</div>
+<p><span class="label">نمادها.</span> شات: یک بار اجرای مدار و اندازه‌گیری روی سخت‌افزار. \(s_k\in\{-1,+1\}\): نتیجهٔ شات \(k\). \(\bar s\): میانگین \(N\) نتیجه، برآوردگر \(\expval O\). \(\varepsilon\): خطای مجاز. \(\eta\): احتمال شکست.</p>
+<p><span class="label">اثبات.</span> \(s_k\)ها مستقل‌اند، با میانگین \(\expval O\)، در بازه‌ای به طول ۲. نامساوی هوفدینگ: \(\Pr(|\bar s-\expval O|\ge\varepsilon)\le2\exp(-N\varepsilon^2/2)\). قرار دادن سمت راست برابر \(\eta\) رابطه را می‌دهد. ∎</p>
+<p>مثال: \(\varepsilon=0.01\) و \(\eta=0.05\) ← \(N\approx74{,}000\) شات برای <b>هر</b> خروجی <b>هر</b> نمونه. شبیه‌سازی دقیق همان عدد را بدون خطا در کسری از میلی‌ثانیه می‌دهد. در آموزش وضع بدتر است: واریانس گرادیان مدل ما با هر کیوبیت حدود \(10^{0.40}\approx2.5\) برابر کم شد (شیب \(-0.40\) در \(\log_{10}\) بر کیوبیت، ۲ تا ۸ کیوبیت، ۲۰ مقداردهی تصادفی؛ <span class="ltr">reports/week5/qnn_grad_variance.csv</span>). برای اینکه خطای آماری از خود گرادیان کوچک‌تر باشد، \(\varepsilon\) باید هم‌مرتبهٔ \(\sqrt{\Var}\) باشد، پس \(N\propto1/\Var\) با هر کیوبیت حدود ۲٫۵ برابر رشد می‌کند.</p>
+<div class="box res"><span class="label">پیامد برای اجرای ۱۰۸ کیوبیتی.</span> مدل آموزش‌دیدهٔ ما روی سخت‌افزار هم ۴ کیوبیت است. اجرای آن روی پردازندهٔ واقعی فقط نشان می‌دهد نویز واقعی چقدر خروجی را از مقدار دقیق دور می‌کند: «اعتبارسنجی سخت‌افزار»، نه برتری.</div>
+
+<!-- ================================================================ -->
+<h2>۶. بررسی عددی قضیه‌ها</h2>
+<p>اسکریپت <span class="ltr">scripts/verify_quantum_containment.py</span> فقط با numpy و بدون کتابخانهٔ کوانتومی و بدون دادهٔ پروژه نوشته شد؛ مولد اعداد تصادفی با seed صفر. ابتدا شبیه‌ساز با دو محاسبهٔ دستی جزوه سنجیده شد: \(\expval Z=0.2718\) برای یک کیوبیت با \(\alpha=0.5\) و \(\mathrm{Rot}(0.3,1.1,-0.4)\)، و \(k=0.7957\) برای کرنل یک‌کیوبیتی با \(z=0.4,\ z'=-0.3,\ a=0.8\). هر دو دقیقاً بازتولید شدند.</p>
+<table>
+<tr><th>بررسی</th><th>چه کار شد (همهٔ پارامترها)</th><th>نتیجه</th></tr>
+<tr><td>T1 (قضیهٔ ۳)</td><td>مدار شبکهٔ هیبریدی: ۴ کیوبیت، ۲ لایه، CNOT با \(r=1,2\). سه بار وزن‌های \(w\sim U(-\pi,\pi)\)؛ هر بار ۳۰۰۰ زاویهٔ \(\alpha\sim U(-\pi,\pi)^4\). با کمترین مربعات روی ۲۰۰۰ زاویه، ضرایب ۸۱ ویژگی برازش شد؛ خطا روی ۱۰۰۰ زاویهٔ کنارگذاشته سنجیده شد</td><td>بیشترین خطا \(2.7\times10^{-15}\): برابری تا دقت ماشین</td></tr>
+<tr><td>T1 کنترل</td><td>همان، با فقط ۹ ویژگی جداپذیر \(\{1,\cos\alpha_j,\sin\alpha_j\}\) (بدون حاصل‌ضرب بین کیوبیت‌ها)</td><td>خطا \(0.70\): آزمون توان رد کردن دارد</td></tr>
+<tr><td>T2 (نتیجهٔ ۵)</td><td>مخزن ۸ کیوبیتی، عمق ۴، \(\vartheta\sim U(-\pi,\pi)\)، ۹۰۰۰ ورودی \(u\sim U(-1,1)^8\)، مقیاس \(a=1.5\) (بزرگ‌تر از \(\pi/32\) مدل تا آزمون سخت‌تر باشد؛ قضیه برای هر \(a\) برقرار است). برازش ۴۰ ویژگی با ۶۵۶۱ ویژگی کلاسیک روی ۷۵۰۰ ورودی، سنجش روی ۱۵۰۰</td><td>بیشترین خطا \(5.6\times10^{-13}\)</td></tr>
+<tr><td>T3 (قضیهٔ ۱)</td><td>زمان یک گذر مدار دولایه برای ۲ تا ۱۸ کیوبیت</td><td>جدول بخش ۵.۱</td></tr>
+<tr><td>T4 (گزارهٔ ۶)</td><td>کرنل IQP، ۸ کیوبیت، \(L=2\)، \(a=0.1\). ۲۰۰ زوج \(z,z'\sim\mathcal N(0,1)^8\) (مانند PCA سفیدشده). \(G\) با تفاضل مرکزی (گام \(10^{-5}\)) حساب و با کرنل دقیق مقایسه شد</td><td>کرنل بین ۰٫۷۰ و ۱ (میانگین ۰٫۸۵)؛ خطای تقریب درجه‌دو میانگین ۰٫۰۴، بیشینه ۰٫۲۳ (زوج‌های دور)</td></tr>
+</table>
+<p class="small">همهٔ اعداد: <span class="ltr">reports/quantum_containment/checks.json</span>.</p>
+
+<!-- ================================================================ -->
+<h2>۷. آزمون تجربی روی ماه تست</h2>
+<table>
+<tr><th>مدل</th><th>نام در گزارش</th><th>پارامتر</th><th>مهارت تست h1 / h5 / h15 (درصد)</th></tr>
+<tr><td>هیبریدی کوانتومی ۴ کیوبیت (درهم‌تنیده)</td><td class="ltr">hqnn_noreup_q4_l2</td><td>287</td><td>2.0 / 3.4 / 2.9</td></tr>
+<tr><td>همان بدون درهم‌تنیدگی</td><td class="ltr">hqnn_noent_noreup_q4_l2</td><td>287</td><td>2.0 / 2.8 / 2.5</td></tr>
+<tr><td>کنترل MLP هم‌اندازه</td><td class="ltr">ctrl_mlp_q4_l2</td><td>285</td><td>0.9 / 2.9 / 2.6</td></tr>
+<tr><td>کنترل گلوگاه (\(\cos\alpha\))</td><td class="ltr">ctrl_bottleneck_q4_l2</td><td>263</td><td>3.1 / 3.2 / 2.4</td></tr>
+<tr><td>مخزن کوانتومی ۸ کیوبیت</td><td class="ltr">qrc_q8_d4</td><td>483</td><td>1.6 / 2.2 / 1.5</td></tr>
+<tr><td>ویژگی تصادفی کلاسیک هم‌اندازه</td><td class="ltr">ctrl_rf_q8_f40</td><td>483</td><td>1.5 / 1.9 / 1.2</td></tr>
+<tr><td>بهترین مدل پروژه (LightGBM + اطلاعات زمان‌بند)</td><td class="ltr">lightgbm_cov</td><td>—</td><td>11.4 / 9.0 / 6.2</td></tr>
+</table>
+<p class="small">منبع: <span class="ltr">reports/week6/benchmark_test_all.csv</span> و <span class="ltr">reports/week6/quantum_val_vs_test.csv</span>؛ میانگین ۳ seed؛ پراکندگی بین seedها در h1 حدود ۱ تا ۲ درصد. کرنل کوانتومی روی تست اجرا نشد چون در اعتبارسنجی از کرنل گاوسی بهتر نبود.</p>
+<p>تفاوت هر مدل کوانتومی با کنترل کلاسیک هم‌اندازه‌اش در حد پراکندگی بین seedها است و همه بسیار پایین‌تر از بهترین مدل کلاسیک‌اند. نبودِ تفاوت به‌تنهایی «اثبات نبودن» نیست؛ ولی همراه با قضیهٔ ۳ تصویر کامل است: مدل کلاسیک هم‌شکل <b>در اصل</b> هر کاری را که مدل کوانتومی می‌کند انجام می‌دهد، و <b>در عمل</b> هم همان‌قدر خوب شد.</p>
+
+<!-- ================================================================ -->
+<h2>۸. آنچه ثابت نشده، و شرط‌های یک ادعای واقعی</h2>
+<ul>
+<li><b>ثابت نشده</b> که هیچ مدل کوانتومی دیگری (با کیوبیت خیلی بیشتر، بارگذاری مجدد زیاد یا ساختار دیگر) نمی‌تواند به پیش‌بینی توان کمک کند. این یک پرسش باز است.</li>
+<li>برای دادهٔ کلاسیک، بسیاری از ادعاهای تسریع نمایی «کوانتوم‌زدایی» شده‌اند: الگوریتم کلاسیکی با دسترسی نمونه‌برداری مشابه پیدا شد (Tang ۲۰۱۹).</li>
+<li>Huang و همکاران (۲۰۲۱) نشان دادند مدل کلاسیکی که از داده یاد می‌گیرد، پیش‌بینی‌های کرنل کوانتومی را تقلید می‌کند، مگر اینکه «اختلاف هندسی» بین دو کرنل بزرگ باشد. این را برای کرنل پروژه نسنجیده‌ایم.</li>
+<li>برتری اثبات‌شده روی دادهٔ کلاسیک فقط برای مسئله‌های ساختگی رمزنگاری‌محور وجود دارد (Liu، Arunachalam و Temme ۲۰۲۱، بر پایهٔ سختی لگاریتم گسسته)، نه برای سری زمانی توان.</li>
+<li>Cerezo و همکاران (۲۰۲۳) استدلال می‌کنند مدارهایی که فلات بی‌حاصل ندارند (یعنی آموزش‌پذیرند)، اغلب به همان دلیل کلاسیک شبیه‌سازی‌پذیرند.</li>
+</ul>
+<div class="box def"><span class="label">شرط‌های لازم برای یک ادعای برتری قابل دفاع.</span> (۱) تعداد کیوبیت بیرون از دسترس شبیه‌سازی دقیق (حدود ۵۰ و بیشتر)، بدون ساختاری که شبیه‌سازی تقریبی ارزان را ممکن کند؛ (۲) استدلال سختی برای همان کلاس تابع؛ (۳) برتری بر <b>بهترین</b> مدل کلاسیک، نه فقط کنترل هم‌اندازه، روی تست بسته؛ (۴) لحاظ کردن هزینهٔ شات و نویز. هیچ‌کدام در این پروژه برقرار نیست.</div>
+
+<!-- ================================================================ -->
+<h2>۹. جمع‌بندی برای ارائه</h2>
+<div class="box warn">
+<p><b>جملهٔ اصلی:</b> مدل‌های کوانتومی این پروژه به‌طور اثبات‌شده کلاسیک‌اند، پس ادعای برتری نمی‌کنیم.</p>
+<ol>
+<li><b>محاسباتی:</b> با \(n\le8\) شبیه‌سازی دقیق کمتر از ۰٫۲ میلی‌ثانیه و ۴ کیلوبایت است (قضیهٔ ۱)؛ برتری مجانبی تعریف‌پذیر نیست.</li>
+<li><b>بیانی:</b> خروجی لایهٔ کوانتومی ترکیب خطی ۸۱ ویژگی کلاسیک ثابت است (قضیهٔ ۳) و مخزن ترکیب خطی ۶۵۶۱ ویژگی کلاسیک (نتیجهٔ ۵)؛ هر دو تا دقت ماشین عددی تأیید شدند. پس مدل کوانتومی حالت خاص یک شبکهٔ کلاسیک است.</li>
+<li><b>تجربی:</b> روی ماه تست، با کنترل‌های کلاسیک هم‌اندازه تفاوت معنادار ندارد و بسیار پایین‌تر از بهترین مدل کلاسیک است.</li>
+</ol>
+<p>آنچه ادعا می‌کنیم: یک مقایسهٔ صادقانه و قابل بازتولید، و اعتبارسنجی اجرا روی سخت‌افزار واقعی.</p>
+</div>
+
+<h2>منابع</h2>
+<ol class="small" style="direction:ltr; text-align:left; font-family: 'Times New Roman', serif;">
+<li>M. Schuld, R. Sweke, J. J. Meyer, "Effect of data encoding on the expressive power of variational quantum machine-learning models," Phys. Rev. A 103, 032430 (2021).</li>
+<li>J. R. McClean et al., "Barren plateaus in quantum neural network training landscapes," Nature Communications 9, 4812 (2018).</li>
+<li>S. Thanasilp, S. Wang, M. Cerezo, Z. Holmes, "Exponential concentration in quantum kernel methods," Nature Communications 15, 5200 (2024).</li>
+<li>V. Havlíček et al., "Supervised learning with quantum-enhanced feature spaces," Nature 567, 209 (2019).</li>
+<li>A. Rahimi, B. Recht, "Random features for large-scale kernel machines," NeurIPS 2007.</li>
+<li>E. Tang, "A quantum-inspired classical algorithm for recommendation systems," STOC 2019.</li>
+<li>H.-Y. Huang et al., "Power of data in quantum machine learning," Nature Communications 12, 2631 (2021).</li>
+<li>Y. Liu, S. Arunachalam, K. Temme, "A rigorous and robust quantum speed-up in supervised machine learning," Nature Physics 17, 1013 (2021).</li>
+<li>M. Cerezo et al., "Does provable absence of barren plateaus imply classical simulability?" arXiv:2312.09121 (2023).</li>
+<li>W. Hoeffding, "Probability inequalities for sums of bounded random variables," J. Amer. Statist. Assoc. 58, 13 (1963).</li>
+</ol>
+
+</body>
+</html>

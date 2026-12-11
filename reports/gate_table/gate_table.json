@@ -542,6 +542,24 @@
    "q05": 0.23485707249191098,
    "p_raw": 6.737479587903827e-06,
    "pass": true
+  },
+  {
+   "notebook": "44",
+   "site": "MIT test month (1 s)",
+   "criterion": "E1 early skill vs R = 0",
+   "estimate": 0.5439534013754388,
+   "q05": 0.3645534137748409,
+   "p_raw": 3.0612561952025885e-07,
+   "pass": true
+  },
+  {
+   "notebook": "44",
+   "site": "MIT test month (1 s)",
+   "criterion": "F1 skill vs best baseline",
+   "estimate": 0.36259284590781427,
+   "q05": 0.2279071084024997,
+   "p_raw": 4.751665885871503e-06,
+   "pass": true
   }
  ]
 }

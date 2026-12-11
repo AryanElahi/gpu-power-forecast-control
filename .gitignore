@@ -58,3 +58,6 @@ reports/second_full/second_full_report.md
 
 # competitor forecasts hold the MIT-derived power series (CC BY-NC-ND): never commit
 reports/competitor_repro/preds*/
+
+# local smoke-test outputs of scripts/competitor_sept.py --smoke
+reports/competitor_repro/*_smoke.json

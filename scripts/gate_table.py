@@ -114,6 +114,8 @@ THRESH = [
 
 CONFIRM = [
     ("35", "PM100 test month", "P1 job-end AUC gain (h15)", "pm100_test/test_summary.json", "gate_test_h15", "P1_auc_gain_down", "P1_gain_q05", "P1"),
+    ("44", "MIT test month (1 s)", "E1 early skill vs R = 0", "early_test_dl/early_test/early_test_summary.json", "gate", "E1_skill", "E1_q05", "E1"),
+    ("44", "MIT test month (1 s)", "F1 skill vs best baseline", "early_test_dl/early_test/early_test_summary.json", "gate", "F1_skill_vs_best_baseline", "F1_q05", "F1"),
 ]
 
 
@@ -183,7 +185,7 @@ def write(rows, thr, conf):
     lost = [r["id"] for r in passes if not r["survives_holm"]]
     text = (f"Every positive gate holds after a Holm correction over {len(rows)} tests." if not lost else
             f"Nominal passes not significant after Holm: {', '.join(lost)}.")
-    md = ["# Gate table (ramp-predictability line, notebooks 30–48)", "",
+    md = ["# Gate table (ramp-predictability line, notebooks 30–48, test months nb 35 / 44)", "",
           "Rules: `project-archive/03-plans/gate-table.md` (fixed before computing). One-sided tests of effect > 0; "
           "bootstrap p-values are a normal approximation from the estimate and the day-block q05.", "",
           f"**Result: {text}** ({len(passes)} of {len(rows)} criteria passed as run; "

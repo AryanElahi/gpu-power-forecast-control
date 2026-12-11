@@ -1,4 +1,4 @@
-# Gate table (ramp-predictability line, notebooks 30–48)
+# Gate table (ramp-predictability line, notebooks 30–48, test months nb 35 / 44)
 
 Rules: `project-archive/03-plans/gate-table.md` (fixed before computing). One-sided tests of effect > 0; bootstrap p-values are a normal approximation from the estimate and the day-block q05.
 
@@ -65,3 +65,5 @@ Summit per-job rows (T10, T11, T17): ClusterWise cuts jobs at midnight; estimate
 | nb | site | criterion | estimate | q05 | p raw | pass |
 |---|---|---|---|---|---|---|
 | 35 | PM100 test month | P1 job-end AUC gain (h15) | 0.378 | 0.235 | 6.7e-06 | yes |
+| 44 | MIT test month (1 s) | E1 early skill vs R = 0 | 0.544 | 0.365 | 3.1e-07 | yes |
+| 44 | MIT test month (1 s) | F1 skill vs best baseline | 0.363 | 0.228 | 4.8e-06 | yes |

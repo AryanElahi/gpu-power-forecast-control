@@ -120,6 +120,66 @@ def forecast_accuracy():
                  "Persistence MAE (kW)": "{:.3f}", "Our MAE lower by (%)": "{:.1f}", "Test minutes": "{:,}"})
 
 
+# ---------------------------------------------------------------- 1b. every model we trained vs the competitor papers
+NICE = {"lightgbm_cov": "LightGBM + scheduler (main)", "lightgbm": "LightGBM, no scheduler",
+        "ar_lags_cal_cov": "AR + calendar + scheduler", "ar_lags_cal": "AR + calendar", "ar_lags": "AR",
+        "gru_uni": "GRU, power only", "pers_mod5_rolling": "Persistence + 5-min fix (rolling)",
+        "pers_mod5_static": "Persistence + 5-min fix (static)",
+        "hqnn_noreup_q4_l2": "Quantum hybrid, 4 qubits", "hqnn_noent_noreup_q4_l2": "Quantum hybrid, no entanglement",
+        "hqnn_noreup_q4_l2_heron_r2": "Quantum hybrid, IBM Heron noise", "qrc_q8_d4": "Quantum reservoir, 8 qubits",
+        "qrc_noent_q8_d4": "Quantum reservoir, no entanglement", "ctrl_mlp_q4_l2": "Classical twin of hybrid (MLP)",
+        "ctrl_bottleneck_q4_l2": "Classical twin (bottleneck)", "ctrl_rf_q8_f40": "Classical twin of reservoir",
+        "ctrl_raw_q8": "Classical twin (raw inputs)",
+        "persistence": "Persistence", "auto_arima": "ARIMA", "auto_ets": "ETS", "nhits": "N-HiTS",
+        "timesfm_2p5_200m": "TimesFM 2.5", "chronos_bolt_small": "Chronos-Bolt"}
+QUANTUM = {"hqnn_noreup_q4_l2", "hqnn_noent_noreup_q4_l2", "hqnn_noreup_q4_l2_heron_r2", "qrc_q8_d4", "qrc_noent_q8_d4"}
+GENERAL = {"persistence", "auto_arima", "auto_ets", "nhits", "timesfm_2p5_200m", "chronos_bolt_small"}
+OURS_LIGHT, COMP_INK = "#84b9f3", "#4a4a4a"
+
+
+def all_models():
+    """All 30 models on the September test month: competitor papers, ours (classical + quantum), general baselines."""
+    d = load("supervisor_chart_fa/supervisor_comparison.json")["horizons"]
+    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 4.6))
+    for ax, h in zip(axes, ["1", "5", "15"]):
+        rows = [a for a in d[h]["all"] if a["model"] in COMP or a["model"] in NICE]
+        grp = lambda m: 0 if m in COMP else 2 if m in GENERAL else 1  # noqa: E731
+        rows.sort(key=lambda a: (grp(a["model"]), a["mae"]))
+        y, ticks, labels, last = 0, [], [], None
+        for a in rows:
+            m, g = a["model"], grp(a["model"])
+            if last is not None and g != last:
+                y += 0.8
+            last = g
+            main = m == "lightgbm_cov"
+            if g == 0:
+                c, face = COMP_INK, COMP_INK
+            elif g == 2:
+                c, face = GREY, GREY
+            else:
+                c = OURS if main else OURS_LIGHT
+                face = "white" if m in QUANTUM else c
+            ax.scatter(a["mae"], -y, s=34 if main else 14, color=face, edgecolor=c, lw=0.9, zorder=3)
+            ticks.append(-y)
+            labels.append(COMP.get(m, NICE.get(m, m)))
+            y += 1
+        ours = d[h]["ours"]["mae"]
+        ax.axvline(ours, color=OURS, lw=0.8, ls=(0, (3, 2)))
+        ax.set_yticks(ticks, labels, fontsize=5.6)
+        for t in ax.get_yticklabels():
+            if t.get_text().startswith("LightGBM + scheduler"):
+                t.set_fontweight("bold")
+        ax.set_title(f"{h}-min horizon", loc="left", fontsize=7)
+        ax.set_xlabel("MAE (kW), September test month", fontsize=6.5)
+        ax.tick_params(axis="x", labelsize=6)
+        ax.grid(axis="y", visible=False)
+    fig.text(0.01, -0.02, "Top group: models of the competitor papers [1]-[3] (dark grey). Middle: our models "
+             "(blue; hollow = quantum). Bottom: general baselines (light grey). Dashed line = our main model.",
+             fontsize=6.3, color=INK2)
+    fig.tight_layout(w_pad=0.6)
+    save(fig, "fig_all_models")
+
+
 # ---------------------------------------------------------------- 2. early ramp detection across sites (headline)
 SETTINGS = [  # label, summary json, E1 key, E1 q05, F1 key, F1 q05, E2 key, F2 gain key, split
     ("MIT, 1 s, validation", "early_ramps/early_ramps_summary.json", "E1_best_skill", "E1_skill_q05", None, None,
@@ -266,7 +326,7 @@ def site_rule():
 
 
 if __name__ == "__main__":
-    for f in (forecast_accuracy, early_detection, lead_time, gate_forest, site_rule):
+    for f in (forecast_accuracy, all_models, early_detection, lead_time, gate_forest, site_rule):
         f()
         print("done", f.__name__)
     print("->", OUT.relative_to(ROOT))

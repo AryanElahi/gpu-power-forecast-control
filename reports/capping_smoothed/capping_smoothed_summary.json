@@ -1,0 +1,50 @@
+{
+ "notebook": 53,
+ "spec": "project-archive/03-plans/capping-replay-v2.md",
+ "scored_on": "validation 2021-07-29 16:48 .. 2021-08-30 08:24",
+ "test_month_loaded": false,
+ "k_s": 5,
+ "H_s": 60,
+ "W_s": 60,
+ "base_delay_s": 10,
+ "delays_s": [
+  10,
+  1,
+  30,
+  60
+ ],
+ "base_limit": "train_p99",
+ "trigger_thr_W": 2932.965703124999,
+ "train_triggers": 36720,
+ "val_alarms": 5215,
+ "val_up_alarms": 2267,
+ "model_val_skill_sanity": 0.46567872191415616,
+ "mean_train_W": 22808.728748115973,
+ "limits_W": {
+  "train_p95": 759.3382389322886,
+  "train_p99": 1474.1976621093768,
+  "train_p99.9": 4703.638370377521
+ },
+ "criteria": {
+  "S1_gain_pp": 36.51685393258426,
+  "S1": true,
+  "S2": true,
+  "S3": true,
+  "verdict": "In this replay the early warning adds practical value (S1 and S3 hold)."
+ },
+ "example_second": 1062119,
+ "headline": "Base case (L = train_p99 = 1.47 kW per 60 s on the 60-s mean, 6.5 % of mean power; d = 10 s): of 1068 validation minutes with an up-violation, reactive avoids -0 %, early warning 26 %, early + reactive 36 %; armed time 3 % / 6 % / 7 %. In this replay the early warning adds practical value (S1 and S3 hold).",
+ "limits": [
+  "ILLUSTRATION ONLY. Counterfactual replay of recorded power; jobs do not react to the cap.",
+  "The limit is on the trailing 60-s mean of site power; the cap acts d seconds after the decision (base 10 s, an assumption, not a measured actuator delay) and is exact.",
+  "Once armed, the cap stays armed until it has not bound for 60 s (no echo violations); armed time includes this hold.",
+  "Energy held back is deferred work assumed not to return as a later ramp; no job slow-down model (proxy for the cost only).",
+  "A cap only limits power upward: down-ramps cannot be capped and are counted separately.",
+  "'Always armed' is an upper bound, not a competitor: with an exact cap that binds only when needed, arming costs nothing by itself here.",
+  "L is a chosen value (train quantiles of |dM|), not a grid-code limit.",
+  "MIT is a small (~45 kW) site: read shares, not kW or kWh. No cost model, no storage, no compliance claim.",
+  "Scored on the MIT validation month only; the test month was not loaded."
+ ],
+ "test_only_settings": {},
+ "created_utc": "2026-12-17 23:51:20"
+}

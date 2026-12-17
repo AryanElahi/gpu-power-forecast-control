@@ -1,0 +1,22 @@
+question,site,value,status,source,note
+Share of ramp power knowable from the scheduler at t (h = 5 min),MIT,0.104,descriptive,reports/ramp_atlas/atlas_shares.csv,"atlas, train+val, all ramps; minority at every site"
+Share of ramp power knowable from the scheduler at t (h = 5 min),PM100,0.115,descriptive,reports/pm100/pm100_atlas_shares.csv,"atlas, train+val, all ramps; minority at every site"
+Share of ramp power knowable from the scheduler at t (h = 5 min),Summit,0.337,descriptive,reports/summit/summit_atlas_shares.csv,"atlas, train+val, all ramps; minority at every site"
+"Ramp concentration: top-5 jobs' share of abs(dP) (G1, bar >= 0.60)",MIT,0.327,fail,reports/job_ramps/job_ramps_summary.json,"nb 30, bar >= 0.60"
+"Ramp concentration: top-5 jobs' share of abs(dP) (G1, bar >= 0.60)",PM100,0.149,fail,reports/pm100/pm100_summary.json,"nb 30-PM100, bar >= 0.60"
+"Ramp concentration: top-5 jobs' share of abs(dP) (G1, bar >= 0.60)",Summit,0.437,fail,reports/summit/summit_summary.json,"nb 40, bar >= 0.60"
+Per-job telemetry: AUC gain over site features (G3),MIT,-0.029 (q05 -0.050),fail,reports/job_ramps/job_ramps_summary.json,"T1, Holm p 1"
+Per-job telemetry: AUC gain over site features (G3),PM100,-0.012 (q05 -0.032),fail,reports/pm100/pm100_summary.json,"T2, Holm p 1"
+Per-job telemetry: AUC gain over site features (G3),Summit,0.027 (q05 0.010); reuse bound 0.036,not decidable,reports/summit/summit_summary.json,"T10, Holm p 0.0688"
+Job-end prediction: down-ramp AUC gain at 15 min (P1),MIT,-0.015 (q05 -0.077),fail,reports/mit_job_ends/job_ends_summary.json,"T4, Holm p 1"
+Job-end prediction: down-ramp AUC gain at 15 min (P1),PM100,0.055 (q05 0.030),pass,reports/pm100_job_ends/job_ends_summary.json,"T3, Holm p 0.00302, survives Holm"
+Job-end prediction: down-ramp AUC gain at 15 min (P1),Summit,0.010 (q05 -0.002); reuse bound 0.041,not decidable,reports/summit_job_ends/job_ends_summary.json,"T11, Holm p 0.735"
+"Second-scale swings hidden by minute data (S1 ratio, bar > 1)",MIT,4.204,pass,reports/second_full/second_full_summary.json,"nb 37, bar > 1 (1-s data, 31 weeks); swings exist, but their AUC gain at 10 s (T6, S3) fails"
+"Second-scale swings hidden by minute data (S1 ratio, bar > 1)",PM100,–,not testable,,power sampled every 20 s; no 1-s or 10-s series
+"Second-scale swings hidden by minute data (S1 ratio, bar > 1)",Summit,1.716,pass,reports/summit/summit_summary.json,"nb 40, bar > 1 (10-s data)"
+Early ramp detection: E1 skill vs 'no further change' / F1 skill vs best baseline,MIT,E1 0.470 / F1 0.270; at 10 s: E1 0.343 / F1 0.334,pass,reports/early_ramps/early_ramps_summary.json,1-s data (nb 38 / 38b); T8 / T9; q05 0.336 / 0.195; also passes at 10 s (10-s data (nb 42b); T15 / T16; q05 0.137 / 0.168)
+Early ramp detection: E1 skill vs 'no further change' / F1 skill vs best baseline,PM100,–,not testable,,power sampled every 20 s: the first seconds of a ramp are not observed
+Early ramp detection: E1 skill vs 'no further change' / F1 skill vs best baseline,Summit,E1 0.008 / F1 0.069,fail,reports/summit_early/summit_early_summary.json,10-s data (nb 42); T13 / T14; q05 -0.074 / 0.004
+Confirmation on an untouched test month (opened once),MIT,early detection E1 0.544 / F1 0.363,pass,reports/early_test_dl/early_test/early_test_summary.json,"nb 44, q05 0.365 / 0.228"
+Confirmation on an untouched test month (opened once),PM100,job-end P1 0.378,pass,reports/pm100_test/test_summary.json,"nb 35, q05 0.235 (job ends, not early detection)"
+Confirmation on an untouched test month (opened once),Summit,–,not run,,no test month opened: no inferential gate passed at Summit on validation

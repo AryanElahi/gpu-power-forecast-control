@@ -1,0 +1,31 @@
+h,model,label,lag_all_min,lag_ramp_min
+1,lightgbm_cov,Ours: LightGBM + scheduler,1,1
+1,lightgbm,Ours without scheduler (power + calendar),1,1
+1,persistence,Persistence,1,1
+1,qtcn,TCN [1],1,1
+1,qlgbm_rel,LightGBM [1],1,1
+1,lstm,LSTM [2],1,1
+1,gru,GRU [2],1,1
+1,dlinear,DLinear [3],1,1
+1,nlinear,NLinear [3],1,1
+1,patchtst,PatchTST [3],1,1
+5,lightgbm_cov,Ours: LightGBM + scheduler,5,5
+5,lightgbm,Ours without scheduler (power + calendar),5,5
+5,persistence,Persistence,5,5
+5,qtcn,TCN [1],5,5
+5,qlgbm_rel,LightGBM [1],5,6
+5,lstm,LSTM [2],5,5
+5,gru,GRU [2],5,5
+5,dlinear,DLinear [3],5,5
+5,nlinear,NLinear [3],5,5
+5,patchtst,PatchTST [3],5,5
+15,lightgbm_cov,Ours: LightGBM + scheduler,15,15
+15,lightgbm,Ours without scheduler (power + calendar),15,15
+15,persistence,Persistence,15,15
+15,qtcn,TCN [1],15,16
+15,qlgbm_rel,LightGBM [1],15,16
+15,lstm,LSTM [2],15,16
+15,gru,GRU [2],15,16
+15,dlinear,DLinear [3],15,15
+15,nlinear,NLinear [3],15,15
+15,patchtst,PatchTST [3],15,16

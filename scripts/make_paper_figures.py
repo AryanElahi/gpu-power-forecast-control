@@ -1,6 +1,9 @@
 """Final paper figures and tables in one English style.
 
-Reads only committed aggregate files in reports/ (no raw or MIT-derived series), so it runs on the Mac in seconds:
+Reads committed aggregate files in reports/; two figures (fig_data_overview, fig_forecast_vs_actual) also read
+git-ignored local MIT-derived files (data/processed/model_dataset.parquet, reports/week4/test_predictions.parquet,
+reports/competitor_repro/preds_sept/*.parquet; MIT data is CC BY-NC-ND: only the figures are committed, never the
+series). Runs on the Mac in under a minute:
     /opt/miniconda3/envs/dcpower/bin/python scripts/make_paper_figures.py
 Writes reports/paper/figures/*.{pdf,png} and reports/paper/tables/*.{md,tex}.
 
@@ -58,7 +61,7 @@ def site_of(label):
     return next(s for s in SITE if s.lower() == first)
 
 
-def write_table(name, df, caption, fmt):
+def write_table(name, df, caption, fmt, align=None):
     TAB.mkdir(parents=True, exist_ok=True)
     cols = list(df.columns)
     cell = {c: fmt.get(c, "{}") for c in cols}
@@ -68,7 +71,7 @@ def write_table(name, df, caption, fmt):
     (TAB / f"{name}.md").write_text("\n".join(md) + "\n")
     esc = lambda s: str(s).replace("%", r"\%").replace("&", r"\&").replace("_", r"\_")  # noqa: E731
     tex = [r"\begin{table}[t]", r"\centering", rf"\caption{{{esc(caption)}}}", rf"\label{{tab:{name}}}",
-           r"\begin{tabular}{" + "l" * 1 + "r" * (len(cols) - 1) + "}", r"\toprule",
+           r"\begin{tabular}{" + (align or "l" * 1 + "r" * (len(cols) - 1)) + "}", r"\toprule",
            " & ".join(esc(c) for c in cols) + r" \\", r"\midrule"]
     tex += [" & ".join(esc(x) for x in r) + r" \\" for r in rows]
     tex += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
@@ -325,8 +328,213 @@ def site_rule():
     save(fig, "fig_site_rule")
 
 
+# ---------------------------------------------------------------- 6. site table (every value from a committed file)
+def site_table():
+    """Three sites side by side. Sources per row are listed in SITE_NOTES (also written under the .md table)."""
+    mit, pm, su = load("../data/processed/model_dataset_meta.json"), load("pm100/pm100_summary.json"), \
+        load("summit/summit_summary.json")
+    eda = load("eda_full_summary_v2.json")["split_mean_kW"]
+    drift = pd.read_csv(REP / "pm100_test/drift.csv").set_index("split")["site_kW_mean"]
+    seg = pd.read_csv(REP / "summit_reduction/segments.csv").set_index("segment")
+    days = pd.read_csv(REP / "summit_reduction/days.csv")
+    su_val = days[(days.day >= 20210801) & (days.day <= 20210816)].site_MW.mean()  # validation days used (nb 39 note)
+    sp, pmm, sm = mit["split"], pm["meta"], su["meta"]
+    thr = lambda m: m["thresholds"]["5"]["rel_p95"]  # noqa: E731
+    rows = [
+        ("Operator / system", "MIT Lincoln Laboratory, TX-GAIA (MIT Supercloud)", "CINECA, Marconi100",
+         "OLCF / ORNL, Summit (ClusterWise release)"),
+        ("Hardware in the series", "448 NVIDIA V100 GPUs",
+         "about 980 nodes, 4 V100 each; series = jobs with exclusive nodes (mean 397 nodes)",
+         "4,626 nodes, 6 V100 + 2 POWER9 each"),
+        ("Power measured", "GPU board power (nvidia-smi), summed over all GPUs",
+         "per-job node power (incl. CPU and memory), summed over jobs", "node AC input (2 supplies), summed over nodes"),
+        ("Period used", "1 min: 2021-03-04 to 2021-09-30; 1 s: 2021-02-01 to 2021-10-01",
+         "2020-05-05 to 2020-10-13", "5 months: 2020-01, 2020-08, 2021-02, 2021-08, 2022-01"),
+        ("Resolution used", "1 min (forecasts, ramp atlas); 1 s and 10 s (early detection)",
+         "20 s raw, 1 min analysis", "10 s (early detection, swings); 1 min (ramp atlas)"),
+        ("Train / validation / test",
+         f"train to {sp['val_start']}, validation to {sp['test_start']}, test to 2021-09-30 (70/15/15 by minute)",
+         f"train to {pmm['val_start'][:16]}, validation to {pmm['test_start'][:16]}, test to the end",
+         f"train 2020-01, 2020-08, 2021-02; validation {sm['val_start'][:10]} to 2021-08-16; test 2022-01 (kept closed)"),
+        ("Valid minutes", f"{mit['counts']['valid']:,}", f"{pmm['valid_minutes']:,}",
+         f"{sm['valid_minutes']:,} (train + validation)"),
+        ("Mean site power, train / val / test",
+         f"{eda['train']:.1f} / {eda['val']:.1f} / {eda['test']:.1f} kW",
+         f"{drift['train']:.0f} / {drift['val']:.0f} / {drift['test']:.0f} kW",
+         f"{seg.loc[202001, 'site_MW']:.2f}, {seg.loc[202008, 'site_MW']:.2f}, {seg.loc[202102, 'site_MW']:.2f} / "
+         f"{su_val:.2f} / n/a MW"),
+        ("Ramp threshold, h = 5 min (train p95 of abs(dP) / L24)", f"{100 * mit['thresholds']['5']['rel_p95']:.1f} %",
+         f"{100 * thr(pmm):.1f} %", f"{100 * thr(sm):.1f} %"),
+        ("Jobs", "98,177 GPU jobs in the release", f"{pm['jobs_used']:,} jobs used",
+         f"{su['jobs']:,} jobs (train + validation)"),
+        ("Job information", "Slurm log: submit, start, end, time limit, state, GPUs, user",
+         "job table: submit, start, end, time limit, state, nodes, GPUs, user",
+         "allocation id, job begin and end only"),
+        ("Licence", "CC BY-NC-ND 4.0", "CC BY 4.0", "CC BY 4.0"),
+        ("Source", "Samsi et al., IEEE HPEC 2021, doi:10.1109/HPEC49654.2021.9622850",
+         "Antici et al. 2023, Zenodo doi:10.5281/zenodo.8129257",
+         "Hugging Face MachaParfait/ClusterWise, doi:10.57967/hf/9384"),
+    ]
+    df = pd.DataFrame(rows, columns=["Item", "MIT Supercloud", "PM100", "OLCF Summit"])
+    write_table("tab_sites", df,
+                "The three sites. Times are the file clocks (MIT: New York wall clock). Mean power: MIT = GPU power; "
+                "PM100 = node power of exclusive jobs; Summit = node AC power, train given per month segment. "
+                "n/a: the Summit test month (2022-01) is still closed.",
+                {}, align="p{2.6cm}p{4.2cm}p{4.2cm}p{4.2cm}")
+    with open(TAB / "tab_sites.md", "a") as f:
+        f.write("\n" + SITE_NOTES)
+
+
+SITE_NOTES = """Sources (all committed):
+- MIT: `data/processed/model_dataset_meta.json` (split, valid minutes, thresholds), `reports/eda_full_summary_v2.json`
+  (mean power per split), `reports/second_full/second_full_summary.json` (1-s period 2021-02-01 to 2021-08-30),
+  `reports/early_test_dl/early_test/early_test_summary.json` (1-s test month to 2021-10-01), `docs/DATASETS.md`
+  (448 V100, job fields, licence), `data/raw/README.md` (98,177 GPU jobs, citation).
+- PM100: `reports/pm100/pm100_summary.json` (split, valid minutes, thresholds, jobs used),
+  `reports/pm100_test/drift.csv` (mean power per split), `docs/DATASETS.md` (nodes, period, fields, licence).
+- Summit: `reports/summit/summit_summary.json` (validation start, valid minutes, thresholds, jobs),
+  `reports/summit_reduction/segments.csv` (train segment means), `reports/summit_reduction/days.csv` (validation
+  2021-08-01 to 08-16 mean; later August days have only part of the machine reporting),
+  `project-archive/03-plans/summit-clusterwise.md` (split, validation cut), `docs/DATASETS.md` (hardware, licence).
+n/a: Summit test-month mean power - the test month 2022-01 is reduced but not opened; its value is not read here.
+"""
+
+
+# ---------------------------------------------------------------- 7. full metric table, every model, Sept test month
+def all_metrics():
+    a = pd.read_csv(REP / "meeting_2026_12/accuracy_by_model.csv")
+    grp = lambda m: 0 if m == "lightgbm_cov" else 1 if m == "lightgbm" else 3 if m == "persistence" else 2  # noqa: E731
+    a = a.assign(g=a.model.map(grp)).sort_values(["h", "g", "MAE"])
+    out = pd.DataFrame({"h (min)": a.h, "Model": a.label, "Seeds": a.seeds, "MAE (kW)": a.MAE, "RMSE (kW)": a.RMSE,
+                        "MAPE (%)": a.MAPE_pct, "R2": a.R2, "Ramp MAE (kW)": a.MAE_ramp,
+                        "Normal MAE (kW)": a.MAE_normal, "Ramp / normal": a.ramp_to_normal})
+    n = a.groupby("h")[["n", "n_ramp"]].first()
+    sizes = "; ".join(f"h = {h} min: {r.n:,} minutes, {r.n_ramp:,} ramp minutes" for h, r in n.iterrows())
+    write_table("tab_all_metrics", out,
+                "All models on the MIT September test month, same minutes for every model (" + sizes + "). "
+                "Ramp minutes: |P(t+h) - P(t)| / L24 above the train p95. Multi-seed models: losses averaged over "
+                "seeds. [1] Yao et al., arXiv 2611.08929 (their code); [2] Mughees et al., IEEE PES GM 2025, arXiv "
+                "2503.07756; [3] AlShaikh Saleh et al., arXiv 2605.04074 (baselines of PI-DLinear).",
+                {"MAE (kW)": "{:.3f}", "RMSE (kW)": "{:.3f}", "MAPE (%)": "{:.2f}", "R2": "{:.4f}",
+                 "Ramp MAE (kW)": "{:.3f}", "Normal MAE (kW)": "{:.3f}", "Ramp / normal": "{:.2f}"},
+                align="rlrrrrrrrr")
+
+
+# ---------------------------------------------------------------- 8. forecast vs actual + data overview (local files)
+PREDS, MIT_DS = REP / "week4/test_predictions.parquet", ROOT / "data/processed/model_dataset.parquet"
+WIN_MIN = 360   # 6-hour window
+_cache = {}
+
+
+def truth_sept():
+    """Real 1-min power of the test month indexed by the TARGET minute (origin + 60 s; New York wall clock)."""
+    if "truth" not in _cache:
+        t = pd.read_parquet(PREDS, columns=["model", "seed", "h", "minute_epoch", "y"],
+                            filters=[("model", "==", "persistence"), ("seed", "==", 0), ("h", "==", 1)])
+        s = pd.Series(t.y.values, index=t.minute_epoch.values + 60).sort_index()
+        _cache["truth"] = s.reindex(range(s.index[0], s.index[-1] + 60, 60))
+    return _cache["truth"]
+
+
+def ramp_window():
+    """Fixed rule: the 6 h (360 consecutive target minutes, all present) with the largest sum of |P(t) - P(t-1)|."""
+    if "win" not in _cache:
+        p = truth_sept()
+        roll = p.diff().abs().rolling(WIN_MIN, min_periods=WIN_MIN).sum()
+        end = int(roll.idxmax())
+        _cache["win"] = (end - 60 * (WIN_MIN - 1), end, float(roll.max()))
+    return _cache["win"]
+
+
+def ts(epoch):
+    return pd.to_datetime(epoch, unit="s")   # epochs are New York wall clock written as UTC seconds
+
+
+def forecast_vs_actual():
+    acc = pd.read_csv(REP / "meeting_2026_12/accuracy_by_model.csv")
+    comp = acc[acc.label.str.contains(r"\[[123]\]")]
+    best = comp.loc[comp.groupby("h").MAE.idxmin()].set_index("h")[["model", "label"]]
+    t0, t1, tot = ramp_window()
+    truth = truth_sept().loc[t0:t1]
+    fig, axes = plt.subplots(3, 1, figsize=(DOUBLE, 5.0), sharex=True)
+    for ax, h in zip(axes, (1, 5, 15)):
+        series = [("lightgbm_cov", "Ours: LightGBM + scheduler", OURS, "-", 1.1),
+                  ("lightgbm", "Ours without scheduler", OURS_LIGHT, (0, (3, 1.5)), 1.0),
+                  (best.loc[h, "model"], "Best competitor of [1]-[3] (named in each title)", COMP_INK, "-", 0.9)]
+        ax.plot(ts(truth.index), truth.values, color=INK, lw=1.6, alpha=0.35, label="Real power", zorder=1)
+        maes = []
+        for m, lab, c, ls, lw in series:
+            src = (REP / f"competitor_repro/preds_sept/{m}.parquet") if m in ("qtcn", "qlgbm_rel") else PREDS
+            d = pd.read_parquet(src, columns=["model", "h", "minute_epoch", "yhat"],
+                                filters=[("model", "==", m), ("h", "==", h)])
+            f = d.groupby("minute_epoch").yhat.mean()   # seed mean
+            f.index = f.index + 60 * h                  # origin -> target minute
+            f = f.loc[t0:t1]
+            ax.plot(ts(f.index), f.values, color=c, ls=ls, lw=lw, label=lab, zorder=3 if m == "lightgbm_cov" else 2)
+            e = (f - truth.reindex(f.index)).abs().mean()
+            maes.append(f"{'ours' if m == 'lightgbm_cov' else 'ours without scheduler' if m == 'lightgbm' else best.loc[h, 'label']} {e:.2f}")
+        ax.set_title(f"{h}-min horizon. MAE in this window (kW): " + ", ".join(maes), loc="left", fontsize=6.8)
+        ax.set_ylabel("power (kW)")
+    axes[0].legend(ncol=4, loc="lower left", bbox_to_anchor=(0, 1.22), fontsize=6.8, handlelength=2.2)
+    axes[-1].xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%H:%M"))
+    axes[-1].set_xlabel(f"{ts(t0):%Y-%m-%d}, New York local time. Forecasts drawn at their target minute "
+                        "(origin + h); seed means.")
+    fig.text(0.01, -0.035, f"Window rule (fixed before plotting): the 6 h of the September test month with the "
+             f"largest sum of 1-min |dP| ({tot:.0f} kW), {ts(t0):%Y-%m-%d %H:%M} to {ts(t1):%H:%M}.",
+             fontsize=6.5, color=INK2)
+    fig.tight_layout(h_pad=0.6)
+    save(fig, "fig_forecast_vs_actual")
+
+
+def data_overview():
+    """MIT 1-min site power over the whole window with the split, and one day with the h = 5 ramp minutes marked."""
+    meta = load("../data/processed/model_dataset_meta.json")["split"]
+    d = pd.read_parquet(MIT_DS, columns=["minute_epoch", "P_kW", "valid", "ramp_h5"])
+    p = d.P_kW.where(d.valid)
+    x = ts(d.minute_epoch)
+    fig, (a, b) = plt.subplots(2, 1, figsize=(DOUBLE, 3.9), gridspec_kw={"height_ratios": [1.15, 1]})
+    a.plot(x, p, color=OURS, lw=0.25, rasterized=True)
+    hourly = pd.Series(p.values, index=x).resample("1D").mean()
+    a.plot(hourly.index + pd.Timedelta("12h"), hourly.values, color=INK, lw=0.9, label="daily mean")
+    bounds = [x.iloc[0], pd.Timestamp(meta["val_start"]), pd.Timestamp(meta["test_start"]), x.iloc[-1]]
+    top = p.max() * 1.07
+    for (s, e), lab, shade in zip(zip(bounds[:-1], bounds[1:]), ["train", "validation", "test"],
+                                  [None, "#f2f2f2", "#e6e6e6"]):
+        if shade:
+            a.axvspan(s, e, color=shade, lw=0, zorder=0)
+        a.text(s + (e - s) / 2, top, lab, ha="center", va="bottom", fontsize=7, color=INK2)
+    a.set_ylim(0, top * 1.08)
+    a.set_xlim(bounds[0], bounds[-1])
+    a.set_ylabel("GPU power (kW)")
+    a.legend(loc="upper left", bbox_to_anchor=(0, 0.9))
+    a.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b"))
+    a.set_title("MIT Supercloud, 1-min site GPU power (valid minutes), 2021-03-04 to 2021-09-30; gaps = invalid "
+                "minutes (outages, maintenance)", loc="left", fontsize=7)
+    t0, t1, _ = ramp_window()
+    day = ts(t0).normalize()
+    m = (x >= day) & (x < day + pd.Timedelta("1D"))
+    b.plot(x[m], p[m], color=OURS, lw=0.8)
+    r = m & d.ramp_h5.eq(1) & p.notna()
+    b.scatter(x[r], p[r], s=5, color=INK, zorder=3, lw=0, label="ramp origin (h = 5 min)")
+    b.axvspan(ts(t0), ts(t1), color="#efefef", lw=0, zorder=0)
+    b.text(ts(t0) + (ts(t1) - ts(t0)) / 2, p[m].max() * 1.02, "window of Fig. forecast vs actual", ha="center",
+           va="bottom", fontsize=6.5, color=INK2)
+    b.set_ylim(p[m].min() * 0.95, p[m].max() * 1.09)
+    b.set_xlim(day, day + pd.Timedelta("1D"))
+    b.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%H:%M"))
+    b.set_ylabel("GPU power (kW)")
+    b.set_xlabel(f"{day:%Y-%m-%d} (test month), New York local time")
+    b.legend(loc="lower left", handletextpad=0.2)
+    b.set_title(f"One day: {int(r.sum())} minutes t with |P(t+5) - P(t)| / L24(t) above the train p95 "
+                f"({100 * load('../data/processed/model_dataset_meta.json')['thresholds']['5']['rel_p95']:.1f} %)",
+                loc="left", fontsize=7)
+    fig.tight_layout(h_pad=0.8)
+    save(fig, "fig_data_overview")
+
+
 if __name__ == "__main__":
-    for f in (forecast_accuracy, all_models, early_detection, lead_time, gate_forest, site_rule):
+    for f in (forecast_accuracy, all_models, early_detection, lead_time, gate_forest, site_rule,
+              site_table, all_metrics, forecast_vs_actual, data_overview):
         f()
         print("done", f.__name__)
     print("->", OUT.relative_to(ROOT))

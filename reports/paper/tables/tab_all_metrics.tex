@@ -1,0 +1,41 @@
+\begin{table}[t]
+\centering
+\caption{All models on the MIT September test month, same minutes for every model (h = 1 min: 42,561 minutes, 1,657 ramp minutes; h = 5 min: 42,557 minutes, 2,967 ramp minutes; h = 15 min: 42,547 minutes, 3,705 ramp minutes). Ramp minutes: |P(t+h) - P(t)| / L24 above the train p95. Multi-seed models: losses averaged over seeds. [1] Yao et al., arXiv 2611.08929 (their code); [2] Mughees et al., IEEE PES GM 2025, arXiv 2503.07756; [3] AlShaikh Saleh et al., arXiv 2605.04074 (baselines of PI-DLinear).}
+\label{tab:tab_all_metrics}
+\begin{tabular}{rlrrrrrrrr}
+\toprule
+h (min) & Model & Seeds & MAE (kW) & RMSE (kW) & MAPE (\%) & R2 & Ramp MAE (kW) & Normal MAE (kW) & Ramp / normal \\
+\midrule
+1 & Ours: LightGBM + scheduler & 3 & 0.213 & 0.349 & 0.81 & 0.9964 & 1.005 & 0.180 & 5.58 \\
+1 & Ours without scheduler (power + calendar) & 3 & 0.225 & 0.366 & 0.86 & 0.9961 & 1.118 & 0.188 & 5.94 \\
+1 & GRU [2] & 3 & 0.227 & 0.366 & 0.87 & 0.9961 & 1.099 & 0.191 & 5.75 \\
+1 & PatchTST [3] & 3 & 0.229 & 0.367 & 0.87 & 0.9961 & 1.120 & 0.192 & 5.82 \\
+1 & LSTM [2] & 3 & 0.230 & 0.371 & 0.88 & 0.9960 & 1.089 & 0.195 & 5.59 \\
+1 & TCN [1] & 1 & 0.231 & 0.373 & 0.88 & 0.9959 & 1.108 & 0.195 & 5.69 \\
+1 & NLinear [3] & 3 & 0.238 & 0.383 & 0.91 & 0.9957 & 1.160 & 0.200 & 5.80 \\
+1 & DLinear [3] & 3 & 0.240 & 0.385 & 0.91 & 0.9957 & 1.153 & 0.202 & 5.70 \\
+1 & LightGBM [1] & 1 & 0.265 & 0.424 & 1.04 & 0.9947 & 1.079 & 0.232 & 4.65 \\
+1 & Persistence & 1 & 0.241 & 0.384 & 0.91 & 0.9957 & 1.253 & 0.199 & 6.31 \\
+5 & Ours: LightGBM + scheduler & 3 & 0.364 & 0.626 & 1.41 & 0.9885 & 1.590 & 0.271 & 5.86 \\
+5 & Ours without scheduler (power + calendar) & 3 & 0.382 & 0.651 & 1.48 & 0.9876 & 1.682 & 0.284 & 5.93 \\
+5 & GRU [2] & 3 & 0.383 & 0.648 & 1.49 & 0.9877 & 1.674 & 0.286 & 5.86 \\
+5 & PatchTST [3] & 3 & 0.384 & 0.649 & 1.49 & 0.9877 & 1.686 & 0.286 & 5.89 \\
+5 & TCN [1] & 1 & 0.385 & 0.648 & 1.49 & 0.9877 & 1.660 & 0.289 & 5.75 \\
+5 & LSTM [2] & 3 & 0.385 & 0.654 & 1.50 & 0.9875 & 1.666 & 0.288 & 5.78 \\
+5 & DLinear [3] & 3 & 0.398 & 0.668 & 1.54 & 0.9869 & 1.721 & 0.299 & 5.76 \\
+5 & NLinear [3] & 3 & 0.400 & 0.669 & 1.55 & 0.9869 & 1.715 & 0.301 & 5.71 \\
+5 & LightGBM [1] & 1 & 0.408 & 0.674 & 1.60 & 0.9867 & 1.640 & 0.315 & 5.20 \\
+5 & Persistence & 1 & 0.400 & 0.678 & 1.54 & 0.9866 & 1.834 & 0.291 & 6.29 \\
+15 & Ours: LightGBM + scheduler & 3 & 0.584 & 0.946 & 2.28 & 0.9738 & 2.267 & 0.423 & 5.37 \\
+15 & Ours without scheduler (power + calendar) & 3 & 0.601 & 0.973 & 2.34 & 0.9723 & 2.362 & 0.433 & 5.46 \\
+15 & TCN [1] & 1 & 0.599 & 0.966 & 2.33 & 0.9727 & 2.334 & 0.433 & 5.39 \\
+15 & GRU [2] & 3 & 0.603 & 0.971 & 2.35 & 0.9724 & 2.338 & 0.437 & 5.36 \\
+15 & PatchTST [3] & 3 & 0.604 & 0.972 & 2.35 & 0.9724 & 2.371 & 0.435 & 5.45 \\
+15 & LSTM [2] & 3 & 0.605 & 0.975 & 2.36 & 0.9722 & 2.337 & 0.439 & 5.32 \\
+15 & DLinear [3] & 3 & 0.614 & 0.986 & 2.39 & 0.9716 & 2.428 & 0.441 & 5.50 \\
+15 & NLinear [3] & 3 & 0.615 & 0.986 & 2.39 & 0.9716 & 2.421 & 0.442 & 5.47 \\
+15 & LightGBM [1] & 1 & 0.616 & 0.973 & 2.42 & 0.9723 & 2.302 & 0.455 & 5.06 \\
+15 & Persistence & 1 & 0.622 & 0.999 & 2.41 & 0.9708 & 2.523 & 0.440 & 5.73 \\
+\bottomrule
+\end{tabular}
+\end{table}

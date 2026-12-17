@@ -1,0 +1,76 @@
+{
+ "created": "2026-12-17 22:58",
+ "lightgbm": "4.7.0",
+ "hardware": {
+  "machine": "MacBookAir10,1",
+  "cpu": "Apple M1",
+  "cores": 8,
+  "ram_GB": 8.0,
+  "os": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.11.16",
+  "load_avg_1_5_15_at_start": [
+   27.66,
+   28.83,
+   22.99
+  ],
+  "load_avg_1_5_15_at_end": [
+   43.9,
+   35.43,
+   27.75
+  ]
+ },
+ "early": {
+  "model": "early-detection LightGBM (nb 44 cell 5 settings), synthetic triggers of the real size",
+  "n_fit": 41889,
+  "n_test": 2636,
+  "n_features": 12,
+  "features": [
+   "D_k",
+   "abs_D_k",
+   "D1_aligned",
+   "D2_aligned",
+   "D5_aligned",
+   "D10_aligned",
+   "D30_aligned",
+   "D60_aligned",
+   "std_d1_10",
+   "std_d1_60",
+   "P_now_kW",
+   "seas30_aligned"
+  ],
+  "trees": 300,
+  "num_leaves": 15,
+  "threads": 2,
+  "train_regressor_s": 15.394,
+  "train_classifier_s": 13.113,
+  "predict_batch_regressor_s": 0.1283,
+  "predict_batch_classifier_s": 0.1434,
+  "predict_per_sample_us_batch": 48.66,
+  "predict_single_call_ms": {
+   "median_ms": 0.673,
+   "p95_ms": 9.746,
+   "calls": 300
+  },
+  "features_one_trigger_ms": 0.563
+ },
+ "minute": {
+  "model": "lightgbm_cov (minute forecaster, scheduler features)",
+  "horizon_min": 5,
+  "seed": 0,
+  "n_train": 196668,
+  "n_features": 92,
+  "rounds": 491,
+  "num_leaves": 38,
+  "threads": 2,
+  "data_load_and_features_s": 2.9,
+  "train_s": 230.29,
+  "predict_batch_n": 42567,
+  "predict_batch_s": 6.472,
+  "predict_per_sample_us_batch": 152.03,
+  "predict_single_call_ms": {
+   "median_ms": 0.11,
+   "p95_ms": 0.469,
+   "calls": 300
+  }
+ }
+}

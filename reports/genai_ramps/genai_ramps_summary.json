@@ -1,0 +1,56 @@
+{
+ "created": "2026-12-18 00:14",
+ "spec": "project-archive/03-plans/genai-ramps.md",
+ "data": "NLR GenAI Workload Power Profiles, single H100 node, controlled benchmark runs; Vercellino et al., arXiv 2604.07345, CC BY 4.0",
+ "metadata_check": {
+  "Inference offline": {
+   "runs": 1200,
+   "all_ok": true,
+   "n_fail": 0,
+   "max_abs_mean_rel_err": 2.220446049250313e-16,
+   "max_abs_peak_rel_err": 2.220446049250313e-16
+  },
+  "Inference online finite": {
+   "runs": 1026,
+   "all_ok": true,
+   "n_fail": 0,
+   "max_abs_mean_rel_err": 2.220446049250313e-16,
+   "max_abs_peak_rel_err": 2.220446049250313e-16
+  },
+  "Inference online rate": {
+   "runs": 200,
+   "all_ok": true,
+   "n_fail": 0,
+   "max_abs_mean_rel_err": 4.440892098500626e-16,
+   "max_abs_peak_rel_err": 2.220446049250313e-16
+  }
+ },
+ "theta_type_q99": {
+  "Training": 1.0405413479796037,
+  "Inference offline": 0.3749899472653328,
+  "Inference online finite": 0.26310168768371345,
+  "Inference online rate": 0.2414160691867551
+ },
+ "theta_mit": 0.125,
+ "share_kept_10s": {
+  "Training": 4.744592509241754,
+  "Inference offline": 1.359932926847296,
+  "Inference online finite": 7.321168639368997,
+  "Inference online rate": 2.0930356492848627
+ },
+ "mit_reference": {
+  "run_type": "MIT site (1 s)",
+  "theta_kind": "nb38 train q99",
+  "theta": 0.1234550539657128,
+  "step_s": 1.0,
+  "n_triggers": 5167,
+  "rate_per_h": 6.802264349657715,
+  "d5_mean": 0.14875667780602345,
+  "not_continue_share": 0.8368492355331913,
+  "up_share": 0.43448809754209405,
+  "p99_abs_dP5_rel": 0.12472625233175455,
+  "source": "second_full_summary.json (mean power, |dP_5s| p99); early_ramps_summary.json, triggers.csv, skill.csv (k=5, H=60), by_type_k5_h60.csv (direction); validation period of nb 38",
+  "not_in_aggregates": "d5_median, d5_p90, rise time, revert share by the spec definition, start/end steps"
+ },
+ "runtime_s": 24
+}

@@ -532,9 +532,134 @@ def data_overview():
     save(fig, "fig_data_overview")
 
 
+# ---------------------------------------------------------------- GenAI node profiles (spec 03-plans/genai-ramps.md)
+# One H100 node, controlled benchmark runs (Vercellino et al., arXiv 2604.07345, CC BY 4.0). "GenAI node" gets its
+# own colour + marker. Validator (dataviz, light): MIT / PM100 / Summit / GenAI adjacent pairs pass (CVD ΔE 11.8);
+# all-pairs GenAI yellow vs PM100 orange is only ΔE 12.4 (normal vision) -> never draw both in one figure.
+GENAI = ("#f2a600", "D")
+GENAI_TYPES = {"Training": "-", "Inference offline": (0, (1, 1.2)), "Inference online finite": (0, (4, 1.5)),
+               "Inference online rate": (0, (6, 1.5, 1, 1.5))}
+
+
+def genai_resolution():
+    r = pd.read_csv(REP / "genai_ramps/resolution_kept.csv")
+    c, mk = GENAI
+    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 2.3))
+    panels = [("share_kept", "a  Spec metric: p99 |ΔP| of neighbours\nat step s / p99 at the native step"),
+              ("share_kept_same_lag_posthoc", "b  Post hoc: same lag s, block\nmeans / instantaneous samples"),
+              ("share_triggers_seen", "c  Native-step triggers still\nseen after averaging (same θ)")]
+    dy = {"share_kept": {"Inference offline": 0.5, "Inference online rate": -0.5},   # label nudges (points)
+          "share_kept_same_lag_posthoc": {"Inference offline": -2.5, "Inference online finite": 1.2},
+          "share_triggers_seen": {}}
+    for ax, (col, title) in zip(axes, panels):
+        for t, ls in GENAI_TYPES.items():
+            d = r[(r.run_type == t) & r[col].notna()]
+            if d.empty:
+                continue
+            ax.plot(d.step_s, d[col], color=c, ls=ls, lw=1.3, marker=mk, ms=3.5, mfc=c, mec="white", mew=0.4)
+            lab = t.replace("Inference ", "Inf. ")
+            if col == "share_triggers_seen":   # labels at the 1-s point, values at both ends
+                ax.annotate(f"{lab}: {d[col].iloc[0]:.2f}", (d.step_s.iloc[0], d[col].iloc[0]), xytext=(5, 0),
+                            textcoords="offset points", fontsize=6, va="center")
+                continue
+            ax.annotate(lab, (d.step_s.iloc[-1], d[col].iloc[-1]), xytext=(4, dy[col].get(t, 0) * 4),
+                        textcoords="offset points", fontsize=6, color=INK, va="center")
+        ax.set_xscale("log")
+        ax.set_xlabel("averaging step s (s)")
+        ax.set_title(title, loc="left", fontsize=7)
+    for ax in axes[:2]:
+        ax.set_xticks([0.1, 1, 10, 60], ["0.1", "1", "10", "60"])
+        ax.set_xlim(0.08, 500)
+    axes[0].axhline(1, color=INK2, lw=0.8, ls=(0, (3, 2)))
+    axes[0].set_ylabel("ratio")
+    axes[1].set_ylim(0, 1.08)
+    axes[2].set_xticks([1, 10], ["1", "10"])
+    axes[2].set_xlim(0.7, 25)
+    axes[2].set_ylim(-0.06, 1.12)
+    axes[2].annotate("both: 0.00 / 0.01 at 10 s", (10, 0.0), xytext=(-4, 8), textcoords="offset points", fontsize=6,
+                     ha="right")
+    fig.text(0.01, -0.09, "Single node, controlled benchmark runs, H100 (NLR GenAI profiles, Vercellino et al., arXiv "
+             "2604.07345, CC BY 4.0). Native step 0.2 s (training) or\n0.1 s (inference); run edges (10 s) excluded. "
+             "Panel c: only training and online-rate runs are long enough for triggers (onset needs 60 s before\n"
+             "and 70 s after). Missing points: fewer than 100 pairs (60 s in short runs).", fontsize=6.5, color=INK2)
+    fig.tight_layout(w_pad=1.0)
+    save(fig, "fig_genai_resolution")
+
+
+def genai_ramps():
+    b = pd.read_csv(REP / "genai_ramps/ramps_by_type.csv")
+    lc = pd.read_csv(REP / "genai_ramps/load_curve.csv")
+    c, mk = GENAI
+    mc, mm = SITE["MIT"]
+    fig, axes = plt.subplots(2, 2, figsize=(DOUBLE, 3.9))
+    (a1, a2), (a3, a4) = axes
+    rows = [("Training", "GenAI node: training"), ("Inference online rate", "GenAI node: inference online rate"),
+            ("Inference offline", "GenAI node: inference offline"),
+            ("Inference online finite", "GenAI node: inference online finite"), ("MIT site (1 s)", "MIT site, 1 s (nb 38)")]
+    ys = list(range(len(rows)))[::-1]
+    for y, (t, lab) in zip(ys, rows):
+        mit = t.startswith("MIT")
+        d = b[(b.run_type == t) & (b.theta_kind == ("nb38 train q99" if mit else "MIT 0.125"))].iloc[0]
+        col, m = (mc, mm) if mit else (c, mk)
+        if d.n_triggers == 0:
+            for ax in (a1, a2):
+                ax.text(0.02, y, "no eligible onset (runs < 130 s)", fontsize=6.5, color=INK2, va="center",
+                        transform=ax.get_yaxis_transform())
+            continue
+        a1.scatter(d.d5_mean, y, s=30, marker=m, color=col, edgecolor="white", linewidth=0.5, zorder=3)
+        a1.text(d.d5_mean + 0.012, y, f"{d.d5_mean:.2f}  (n = {int(d.n_triggers)}, {d.rate_per_h:.1f} / h)",
+                fontsize=6.5, va="center")
+        a2.scatter(d.not_continue_share, y, s=30, marker=m, color=col, edgecolor="white", linewidth=0.5, zorder=3)
+        a2.text(d.not_continue_share - 0.02, y + 0.28, f"{d.not_continue_share:.2f}", fontsize=6.5, va="bottom", ha="center")
+        if pd.notna(d.revert_share):
+            a2.scatter(d.revert_share, y, s=30, marker=m, color="white", edgecolor=col, linewidth=1.1, zorder=3)
+            a2.text(d.revert_share, y - 0.3, f"{d.revert_share:.2f}", fontsize=6.5, va="top", ha="center")
+    for ax in (a1, a2):
+        ax.set_yticks(ys, [lab for _, lab in rows])
+        ax.set_ylim(-0.7, len(rows) - 0.3)
+        ax.grid(axis="y", visible=False)
+    a2.set_yticklabels([])
+    a1.set_xlim(0, 0.42)
+    a1.set_xlabel("mean jump at the trigger |P(t) - P(t-5 s)| / run mean power")
+    a1.set_title("a  Trigger size at θ = 0.125 (MIT: its nb 38 bar, 0.123)", loc="left", fontsize=7)
+    a2.set_xlim(0, 1.05)
+    a2.set_xlabel("share of triggers within 60 s")
+    a2.set_title("b  Filled: not continuing (nb 38 definition)\nHollow: revert (spec; "
+                 "not in the MIT aggregates)", loc="left", fontsize=7)
+    for ax, t, xl in ((a3, ["Inference offline"], "batch size (offline, Llama-3-70B)"),
+                      (a4, ["Inference online finite", "Inference online rate"], "request rate (req/s, vLLM)")):
+        for tt in t:
+            runs = lc[(lc.run_type == tt) & (lc.row == "run")]
+            med = lc[(lc.run_type == tt) & (lc.row == "median")]
+            ax.scatter(runs.x, runs.mean_W / 1000, s=3, color=c, alpha=0.25, lw=0, zorder=2)
+            groups = med.groupby("max_output_tokens") if tt == "Inference offline" else [(None, med)]
+            for tok, g in groups:
+                g = g.sort_values("x")
+                ls = GENAI_TYPES[tt] if tok is None else ("-" if tok == 1024 else (0, (1, 1.2)))
+                name = (f"median, {int(tok)} output tokens" if tok is not None else "median, " + tt.split("online ")[1]
+                        + (" (2 runs / rate)" if tt.endswith("rate") else " (54 runs / rate)"))
+                ax.plot(g.x, g.mean_W / 1000, color=INK, lw=1.0, ls=ls, label=name, zorder=3)
+        ax.set_xlabel(xl)
+        ax.set_ylabel("run mean power (kW)")
+        ax.legend(loc="lower right", handlelength=2.4)
+    a4.set_xscale("log")
+    a3.set_title("c  Inference load curve: one dot per run, line = median per setting", loc="left", fontsize=7)
+    a4.set_title("d  Online inference: power vs request rate", loc="left", fontsize=7)
+    fig.text(0.01, -0.07, "GenAI node: single node, controlled benchmark runs, H100 (NLR GenAI profiles, Vercellino et al., "
+             "arXiv 2604.07345, CC BY 4.0), 0.2-s (training) or 0.1-s steps.\nMIT: committed nb 38 aggregates, validation "
+             "period, site 1-s series. Revert: R60 against the jump and at least half its size.\nTrigger: first crossing, 60-s refractory; per-run mean and peak power agree with "
+             "metadata.csv (max rel. error < 1e-15).", fontsize=6.5, color=INK2)
+    fig.tight_layout(h_pad=1.2, w_pad=1.0)
+    save(fig, "fig_genai_ramps")
+
+
 if __name__ == "__main__":
-    for f in (forecast_accuracy, all_models, early_detection, lead_time, gate_forest, site_rule,
-              site_table, all_metrics, forecast_vs_actual, data_overview):
+    import sys
+    fns = (forecast_accuracy, all_models, early_detection, lead_time, gate_forest, site_rule,
+           site_table, all_metrics, forecast_vs_actual, data_overview, genai_resolution, genai_ramps)
+    for f in fns:
+        if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]:   # optional: run only the named figures
+            continue
         f()
         print("done", f.__name__)
     print("->", OUT.relative_to(ROOT))

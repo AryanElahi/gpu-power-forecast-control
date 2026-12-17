@@ -1,4 +1,5 @@
-"""cap_replay.py: counterfactual replay of site-level GPU power capping against a 60-s ramp-rate limit (notebook 52).
+"""cap_replay.py: counterfactual replay of site-level GPU power capping against a 60-s ramp-rate limit (notebook 52;
+v2 functions *_smoothed for notebook 53: limit on the trailing 60-s mean, spec capping-replay-v2.md).
 
 ILLUSTRATION ONLY (spec: project-archive/03-plans/capping-replay.md). No storage, no cost model, no grid-code claim.
 
@@ -115,7 +116,182 @@ def limit_grid(P: np.ndarray, V: np.ndarray, tr_end: int, lag: int = LAG, shares
     return {"mean_train_W": mean_p, "L_W": out}
 
 
+# ---------------------------------------------------------------- v2: limit on SMOOTHED power (notebook 53)
+# Spec: project-archive/03-plans/capping-replay-v2.md. M(t) = trailing W-second mean of delivered power over its valid
+# seconds (defined when at least ceil(MIN_FRAC * W) of them are valid); dM(t) = M(t) - M(t - lag). While armed,
+# Q(s) = min(P(s), C(s)) with C(s) the largest value keeping dM(s) <= L. Same arming / hold rule as `simulate`.
+MIN_FRAC = 0.9
+
+
+def smoothed_mean(X: np.ndarray, V: np.ndarray, W: int = LAG, min_frac: float = MIN_FRAC) -> np.ndarray:
+    """Trailing W-s mean of X over valid seconds; NaN where fewer than ceil(min_frac * W) are valid or s < W - 1."""
+    X = np.where(V, np.asarray(X, dtype=np.float64), 0.0)
+    cs = np.concatenate([[0.0], np.cumsum(X)])
+    cv = np.concatenate([[0], np.cumsum(np.asarray(V, dtype=np.int64))])
+    n = len(X)
+    M = np.full(n, np.nan)
+    s = np.arange(W - 1, n)
+    cnt = cv[s + 1] - cv[s + 1 - W]
+    good = (cnt >= int(np.ceil(min_frac * W))) & np.asarray(V, bool)[s]
+    M[s[good]] = (cs[s + 1] - cs[s + 1 - W])[good] / cnt[good]
+    return M
+
+
+def delta_smoothed(X: np.ndarray, V: np.ndarray, W: int = LAG, lag: int = LAG) -> np.ndarray:
+    """dM(t) = M(t) - M(t - lag); NaN where either is undefined."""
+    M = smoothed_mean(X, V, W)
+    d = np.full(len(M), np.nan)
+    d[lag:] = M[lag:] - M[:-lag]
+    return d
+
+
+def simulate_smoothed(P: np.ndarray, V: np.ndarray, L: float, arm_at=None, reactive: bool = False,
+                      always: bool = False, d: int = 10, H: int = 60, W: int = LAG, lag: int = LAG) -> dict:
+    """Replay one policy against the smoothed limit dM <= L. Returns Q, armed and binding masks."""
+    n = len(P)
+    Pl = np.asarray(P, dtype=np.float64).tolist()
+    Vl = np.asarray(V, dtype=bool).tolist()
+    need = int(np.ceil(MIN_FRAC * W))
+    Q = list(Pl)
+    M = [float("nan")] * n
+    start = [False] * (n + d + 1)
+    if arm_at is not None:
+        for t in np.asarray(arm_at, dtype=np.int64).tolist():
+            if 0 <= t + d < n:
+                start[t + d] = True
+    armed, binding = [False] * n, [False] * n
+    until = n if always else -1
+    S, c = 0.0, 0                                     # sum / count of valid Q over [s - W + 1, s - 1]
+    for s in range(n):
+        if s - W >= 0 and Vl[s - W]:                  # drop the second leaving the window
+            S -= Q[s - W]
+            c -= 1
+        if start[s] and s + H - 1 > until:
+            until = s + H - 1
+        ref = M[s - lag] if s >= lag else float("nan")
+        if s <= until:
+            armed[s] = True
+            if Vl[s] and c + 1 >= need and ref == ref:
+                cap = max((ref + L) * (c + 1) - S, 0.0)
+                if Pl[s] > cap:
+                    Q[s] = cap
+                    binding[s] = True
+                    if not always and s + lag > until:
+                        until = s + lag
+        if Vl[s]:
+            S += Q[s]
+            c += 1
+            if c >= need and s >= W - 1:
+                M[s] = S / c
+        if reactive and ref == ref and M[s] == M[s] and M[s] - ref > L + TOL and s + d < n:
+            start[s + d] = True
+    return {"Q": np.asarray(Q), "armed": np.asarray(armed), "binding": np.asarray(binding)}
+
+
+def metrics_smoothed(P: np.ndarray, V: np.ndarray, L: float, sim: dict, W: int = LAG, lag: int = LAG,
+                     score_from: int = 0) -> dict:
+    """Violations of the smoothed limit (dM of delivered power) and costs, on seconds >= score_from."""
+    Q = sim["Q"]
+    n = len(P)
+    s = np.arange(n)
+    sc = s >= score_from
+    dm = delta_smoothed(Q, V, W, lag)
+    ok = np.isfinite(dm) & sc
+    up = ok & (np.nan_to_num(dm) > L + TOL)
+    dn = ok & (np.nan_to_num(dm) < -L - TOL)
+    exc = dm[up] - L
+    vs = np.asarray(V, bool) & sc
+    held = np.where(vs, P - Q, 0.0)
+    return {"up_viol_s": int(up.sum()), "up_viol_min": int(len(np.unique(s[up] // 60))),
+            "up_excess_kWs": float(exc.sum() / 1e3), "up_max_excess_kW": float(exc.max() / 1e3) if len(exc) else 0.0,
+            "down_viol_min": int(len(np.unique(s[dn] // 60))),
+            "held_kWh": float(held.sum() / 3.6e6), "held_share": float(held.sum() / max(np.sum(np.where(vs, P, 0.0)), 1e-12)),
+            "cap_events": runs(sim["armed"] & sc), "armed_share": float(np.mean(sim["armed"][vs])) if vs.any() else np.nan,
+            "binding_s": int((sim["binding"] & sc).sum())}
+
+
+def up_violation_mask_smoothed(P: np.ndarray, V: np.ndarray, L: float, W: int = LAG, lag: int = LAG) -> np.ndarray:
+    dm = delta_smoothed(P, V, W, lag)
+    return np.isfinite(dm) & (np.nan_to_num(dm) > L + TOL)
+
+
+def alarm_lead(alarms: np.ndarray, viol: np.ndarray, ahead: int = LAG) -> np.ndarray:
+    """Seconds from each alarm t to the first violation in [t, t + ahead] (NaN if none)."""
+    nxt = np.full(len(viol) + 1, np.iinfo(np.int64).max)
+    idx = np.flatnonzero(viol)
+    pos = np.searchsorted(idx, np.asarray(alarms, dtype=np.int64))
+    out = np.full(len(alarms), np.nan)
+    has = pos < len(idx)
+    first = np.where(has, idx[np.minimum(pos, len(idx) - 1)], -1)
+    lead = first - np.asarray(alarms)
+    m = has & (lead <= ahead)
+    out[m] = lead[m]
+    return out
+
+
+def limit_grid_smoothed(P: np.ndarray, V: np.ndarray, tr_end: int, W: int = LAG, lag: int = LAG,
+                        qs=(0.95, 0.99, 0.999)) -> dict:
+    """Limits from TRAIN seconds only: quantiles of |dM| of recorded power."""
+    dm = delta_smoothed(P[:tr_end], V[:tr_end], W, lag)
+    a = np.abs(dm[np.isfinite(dm)])
+    mean_p = float(P[:tr_end][V[:tr_end]].mean())
+    names = {0.95: "train_p95", 0.99: "train_p99", 0.999: "train_p99.9"}
+    return {"mean_train_W": mean_p, "L_W": {names.get(q, f"train_q{q}"): float(np.quantile(a, q)) for q in qs}}
+
+
+def self_test_smoothed(verbose: bool = True) -> None:
+    W = lag = 10
+    L = 600.0
+    n = 300
+    V = np.ones(n, bool)
+    off = lambda: {"Q": None, "armed": np.zeros(n, bool), "binding": np.zeros(n, bool)}  # noqa: E731
+    # 1) sustained step 0 -> 1000 W at s = 100: M ramps 100 W/s over s = 100..109; dM > 600 at s = 106..112 (7 s)
+    P = np.where(np.arange(n) >= 100, 1000.0, 0.0)
+    M = smoothed_mean(P, V, W)
+    assert np.isnan(M[8]) and M[9] == 0.0 and abs(M[104] - 500.0) < 1e-9 and M[109] == 1000.0
+    none = metrics_smoothed(P, V, L, {**off(), "Q": P.copy()}, W, lag)
+    assert none["up_viol_s"] == 7 and none["up_viol_min"] == 1, none
+    assert abs(none["up_excess_kWs"] - (100 + 200 + 300 + 400 + 300 + 200 + 100) / 1e3) < 1e-9
+    # always armed: dM held at <= L everywhere, Q <= P, power only deferred
+    al = simulate_smoothed(P, V, L, always=True, d=1, W=W, lag=lag)
+    dm = delta_smoothed(al["Q"], V, W, lag)
+    assert np.nanmax(dm) <= L + 1e-6 and np.all(al["Q"] <= P + 1e-9) and al["binding"].any()
+    assert metrics_smoothed(P, V, L, al, W, lag)["up_viol_s"] == 0
+    # 2) 3-s spike that falls back: dM max 300 < L -> no violation, an always-armed cap never binds
+    Ps = np.where((np.arange(n) >= 100) & (np.arange(n) < 103), 1000.0, 0.0)
+    assert metrics_smoothed(Ps, V, L, {**off(), "Q": Ps.copy()}, W, lag)["up_viol_s"] == 0
+    assert not simulate_smoothed(Ps, V, L, always=True, d=1, W=W, lag=lag)["binding"].any()
+    # 3) reactive: decides at the first violation (s = 106), acts from 106 + d. The window already holds 7 s at
+    #    1000 W, so even Q = 0 keeps M at 700 > 600 until the reference M(s - 10) has risen: s = 106..109 violate
+    #    with d = 1 (4 s), one more second with d = 3. This inertia is why an alarm BEFORE the step can matter.
+    r1 = metrics_smoothed(P, V, L, simulate_smoothed(P, V, L, reactive=True, d=1, W=W, lag=lag), W, lag)
+    r3 = metrics_smoothed(P, V, L, simulate_smoothed(P, V, L, reactive=True, d=3, W=W, lag=lag), W, lag)
+    assert r1["up_viol_s"] == 4 and r3["up_viol_s"] == 5, (r1, r3)
+    # 4) early alarm before the step: no violation; lead time 11 s from an alarm at 95 to the first violation at 106
+    e = simulate_smoothed(P, V, L, arm_at=np.array([95]), d=1, W=W, lag=lag)
+    me = metrics_smoothed(P, V, L, e, W, lag)
+    assert me["up_viol_s"] == 0 and e["armed"][96] and not e["armed"][95] and me["held_kWh"] > 0
+    viol = up_violation_mask_smoothed(P, V, L, W, lag)
+    assert viol.sum() == 7 and alarm_lead(np.array([95, 200]), viol, ahead=lag + 5).tolist()[0] == 11.0
+    assert np.isnan(alarm_lead(np.array([200]), viol, ahead=10)[0])
+    # 5) hold rule: a short window H = 3 that is binding (alarm at 103) is extended to lag s after the last bind
+    #    (binds 106..109 -> armed 104..119); one that ends before the step (alarm at 95) does nothing
+    eh = simulate_smoothed(P, V, L, arm_at=np.array([103]), d=1, H=3, W=W, lag=lag)
+    assert metrics_smoothed(P, V, L, eh, W, lag)["up_viol_s"] == 0 and eh["armed"][104:120].all() and not eh["armed"][120]
+    e_short = simulate_smoothed(P, V, L, arm_at=np.array([95]), d=1, H=3, W=W, lag=lag)
+    assert metrics_smoothed(P, V, L, e_short, W, lag)["up_viol_s"] == 7
+    # 6) invalid seconds: too few valid seconds in the window -> no mean, no violation counted
+    Vg = V.copy(); Vg[100:105] = False
+    assert np.isnan(smoothed_mean(P, Vg, W)[104]) and np.isnan(smoothed_mean(P, Vg, W)[108])
+    # 7) limit grid from train only
+    g = limit_grid_smoothed(P, V, 200, W, lag)
+    assert set(g["L_W"]) == {"train_p95", "train_p99", "train_p99.9"} and g["L_W"]["train_p99.9"] <= 1000.0 + 1e-9
+    if verbose:
+        print("cap_replay smoothed self_test passed: step, spike, always armed, reactive delay, early alarm + lead, hold, gaps, grid")
+
+
 def self_test(verbose: bool = True) -> None:
+    self_test_smoothed(verbose)
     lag, L = 10, 600.0
     # 1) step up of 1000 W at s = 100: known answers per policy
     P = np.where(np.arange(300) >= 100, 1000.0, 0.0)

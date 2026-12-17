@@ -1,0 +1,38 @@
+{
+ "notebook": 52,
+ "scored_on": "validation 2021-07-29 16:48 .. 2021-08-30 08:24",
+ "test_month_loaded": false,
+ "k_s": 5,
+ "H_s": 60,
+ "trigger_thr_W": 2932.965703124999,
+ "train_triggers": 36720,
+ "val_alarms": 5215,
+ "val_up_alarms": 2267,
+ "model_val_skill_sanity": 0.46567872191415616,
+ "mean_train_W": 22808.728748115973,
+ "limits_W": {
+  "train_p95": 2082.362597656249,
+  "train_p99": 3580.515976562485,
+  "5pct_mean": 1140.4364374057986,
+  "10pct_mean": 2280.8728748115973
+ },
+ "delays_s": [
+  1,
+  5,
+  10
+ ],
+ "example_second": 1021320,
+ "headline": "Base case (L = train_p99 = 3.6 kW per 60 s, 15.7 % of mean power; d = 1 s): of 3562 validation minutes with an up-ramp violation, the reactive cap avoids 28 %, the early-warning cap 13 %, early + reactive 31 %, always armed 100 %; armed time 8 % / 1 % / 9 % / 100 %; energy held back 28.71 / 22.14 / 28.72 / 29.27 kWh. Down-ramp violation minutes (not cappable): 3515.",
+ "limits": [
+  "ILLUSTRATION ONLY. Counterfactual replay of recorded power; jobs do not react to the cap.",
+  "The cap acts within d seconds (base 1 s) and is exact; one site-level cap, no per-GPU allocation, no measurement noise.",
+  "Once armed, the cap stays armed until it has not bound for 60 s (otherwise held-back power would echo as a new up-change 60 s later); armed time includes this hold.",
+  "Energy held back is deferred work that is assumed not to come back as a later ramp; there is no job slow-down model, so it is only a proxy for the performance cost.",
+  "A cap only limits power upward: down-ramps (job ends) cannot be capped and are counted separately.",
+  "With an exact cap that binds only when needed, being armed costs nothing by itself, so 'always armed' is an upper bound that no forecast can beat; the early warning is worth something only if arming has a cost (operations, coordination, a limit on how often a site may cap) or the actuator is slow. Read violations avoided together with armed time.",
+  "L is a chosen value, not a grid-code limit; results depend on it (grid of four values).",
+  "MIT is a small (~45 kW) site: read shares, not kW or kWh. No cost model, no storage, no claim of grid-code compliance.",
+  "Scored on the MIT validation month only (train for thresholds, limits and the model); the test month was not loaded."
+ ],
+ "created_utc": "2026-12-17 23:14:20"
+}
